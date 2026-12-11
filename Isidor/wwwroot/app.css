@@ -649,14 +649,20 @@ u {
     gap: 6px 12px;
 }
 
+/* As tall as the five property rows and the Download again button beside it (77 + 6 + 23 px). */
 .video-thumbnail {
-    width: 132px;
-    height: 76px;
+    width: 186px;
+    height: 106px;
     grid-row: span 2;
     align-self: start;
     padding: 2px;
     box-shadow: var(--bevel-sunken);
     background: var(--window);
+}
+
+/* 182×102 is a hair wider than 16:9; cover trims the extra instead of stretching the picture. */
+.video-thumbnail img {
+    object-fit: cover;
 }
 
 .properties {
