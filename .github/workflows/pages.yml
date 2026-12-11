@@ -18,15 +18,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
 
-      # Release builds are compiled ahead of time, which needs the WebAssembly build tools.
+      # Release builds are compiled ahead of time, which needs the WebAssembly build tools. The runner
+      # may build with a newer SDK than 10.0, which names them differently, so let the SDK pick them.
       - name: Install WebAssembly build tools
-        run: dotnet workload install wasm-tools
+        run: dotnet workload restore Isidor/Isidor.csproj
 
       - name: Publish
         run: dotnet publish Isidor/Isidor.csproj -c Release -o publish
