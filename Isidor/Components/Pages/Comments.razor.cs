@@ -18,6 +18,7 @@ public partial class Comments : IDisposable
     private bool needsApiKey;
     private bool apiKeyRejected;
     private string? loadedId;
+    private bool downloadAgainRequested;
     private CancellationTokenSource? loadCancellation;
     private readonly Stopwatch progressTimer = new();
 
@@ -30,7 +31,7 @@ public partial class Comments : IDisposable
 
     private List<CommentThread> youTubeComments { get; set; } = [];
 
-    private Video metadata { get; set; } = new();
+    private SavedVideo metadata { get; set; } = new();
 
     private int totalResults => youTubeComments.Sum(thread => 1 + (thread.Replies?.Comments?.Count ?? 0));
 
@@ -89,7 +90,7 @@ public partial class Comments : IDisposable
         var cancellationToken = loadCancellation.Token;
 
         youTubeComments = [];
-        metadata = new Video();
+        metadata = new SavedVideo();
         errorMessage = null;
         needsApiKey = false;
         apiKeyRejected = false;
@@ -100,12 +101,14 @@ public partial class Comments : IDisposable
         if (string.IsNullOrWhiteSpace(id)) return;
 
         var videoId = id;
+        var downloadAgain = downloadAgainRequested;
+        downloadAgainRequested = false;
         var renderTimer = new Stopwatch();
         try
         {
             isBusy = true;
 
-            var savedMetadata = await videoCache.GetMetadata(videoId);
+            var savedMetadata = downloadAgain ? null : await videoCache.GetMetadata(videoId);
             cancellationToken.ThrowIfCancellationRequested();
             if (savedMetadata != null)
             {
@@ -118,12 +121,12 @@ public partial class Comments : IDisposable
                 cancellationToken.ThrowIfCancellationRequested();
                 if (downloadedMetadata != null)
                 {
-                    metadata = downloadedMetadata;
+                    metadata = VideoCache.ToSavedVideo(downloadedMetadata);
                     await videoCache.SaveMetadata(metadata);
                 }
             }
 
-            var hasSavedComments = await videoCache.HasComments(videoId);
+            var hasSavedComments = !downloadAgain && await videoCache.HasComments(videoId);
             cancellationToken.ThrowIfCancellationRequested();
             if (hasSavedComments)
             {
@@ -181,6 +184,8 @@ public partial class Comments : IDisposable
             }
 
             await videoCache.SaveComments(videoId, downloadedComments);
+            metadata.DownloadedAt = DateTimeOffset.Now;
+            await videoCache.SaveMetadata(metadata);
             cancellationToken.ThrowIfCancellationRequested();
             statusText = "Done";
         }
@@ -215,6 +220,26 @@ public partial class Comments : IDisposable
             }
         }
     }
+
+    // Replaces the saved comments with new ones from YouTube.
+    private async Task DownloadAgain()
+    {
+        if (!settings.HasApiKey)
+        {
+            settings.ShowOptions();
+            return;
+        }
+
+        downloadAgainRequested = true;
+        await LoadComments();
+    }
+
+    private static string FormatAge(DateTimeOffset time) => (DateTimeOffset.Now.Date - time.Date).Days switch
+    {
+        <= 0 => "today",
+        1 => "yesterday",
+        var days => $"{days:N0} days ago"
+    };
 
     // Lets the browser draw the new status before work that keeps it busy, like reading a large video.
     private async Task ShowStatus(string text)

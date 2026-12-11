@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices.JavaScript;
-using Google.Apis.YouTube.v3.Data;
 using Microsoft.AspNetCore.Components;
 using Isidor.Services;
 
@@ -9,7 +8,7 @@ public partial class CachedVideos : ComponentBase
 {
     private const string ImportInputId = "import-folder";
 
-    private List<Video>? videos;
+    private List<SavedVideo>? videos;
     private bool canExport;
     private string statusText = "";
 
@@ -35,6 +34,8 @@ public partial class CachedVideos : ComponentBase
         statusText = "Opening…";
         videos = await videoCache.GetVideos();
         statusText = videos.Count == 1 ? "1 object" : $"{videos.Count:N0} objects";
+        var outdated = videos.Count(video => video.IsOutdated);
+        if (outdated > 0) statusText += $" (* {outdated:N0} downloaded over 30 days ago)";
     }
 
     private void OpenImportPicker() => videoCache.OpenFolderPicker(ImportInputId);

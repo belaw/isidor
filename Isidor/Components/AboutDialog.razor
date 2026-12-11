@@ -1,0 +1,64 @@
+@* The app's terms and privacy notice, which YouTube's API policies ask every app that uses the API to show. *@
+
+<div class="dialog-layer modal">
+    <div class="window dialog about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title"
+         @onkeydown="OnKeyDown">
+        <div class="title-bar">
+            <span class="title-bar-text" id="about-title">About Isidor</span>
+            <div class="title-bar-controls">
+                <button type="button" class="title-bar-button close" aria-label="Close" @onclick="OnClose"></button>
+            </div>
+        </div>
+        <div class="dialog-body">
+            <img src="icons/app.svg" width="32" height="32" alt="" style="image-rendering: pixelated"/>
+            <div>
+                <p><b>Isidor</b><br/>Comment search for YouTube</p>
+                <p>Downloads every comment and reply on a YouTube video into one page, so you can search them with Ctrl+F.
+                    Free and open source under the MIT License.</p>
+                <p>Named after Isidore of Seville, who gathered the knowledge of his time into one encyclopedia.</p>
+            </div>
+        </div>
+        <div class="dialog-content">
+            <fieldset class="group-box">
+                <legend>Terms</legend>
+                <p>This app uses YouTube API Services. By using it, you agree to the
+                    <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.</p>
+                <p>It isn't made, endorsed or sponsored by YouTube or Google. YouTube is a trademark of Google LLC.</p>
+            </fieldset>
+            <fieldset class="group-box">
+                <legend>Privacy</legend>
+                <p>The app runs entirely in your browser. It has no server of its own and collects nothing about you:
+                    no accounts, cookies, analytics or ads.</p>
+                <p>Your API key is kept in this browser's local storage, and the videos you download in this site's
+                    storage in the browser. Neither is sent anywhere except as described below, or to a folder you export to.</p>
+                <p>Your browser sends the key and the IDs of the videos you open straight to Google's YouTube Data API, and loads
+                    thumbnails and profile pictures from YouTube. Google handles that data under the
+                    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+                    The site is hosted on GitHub Pages, which may log visits under the
+                    <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+                       target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>.</p>
+                <p>To remove your key, clear it in Options. To delete everything, clear this site's data in your browser's
+                    settings. Videos downloaded more than 30 days ago are marked, so you can download them again.</p>
+            </fieldset>
+        </div>
+        <div class="dialog-buttons">
+            <button type="button" class="button default" @onclick="OnClose" @ref="okButton">OK</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference okButton;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await okButton.FocusAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await OnClose.InvokeAsync();
+    }
+}

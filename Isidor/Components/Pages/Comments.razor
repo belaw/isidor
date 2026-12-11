@@ -29,6 +29,9 @@
                             <p>All comments and replies are downloaded into one page, so you can search them with Ctrl+F.
                                 They're saved too, so the video opens instantly next time. Downloaded videos are listed
                                 under <a href="cached">Cached</a>.</p>
+                            <p>This app uses YouTube API Services. By using it, you agree to the
+                                <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>.
+                                See About for privacy.</p>
                             @if (!settings.HasApiKey)
                             {
                                 <p>Downloading needs a free YouTube API key. Enter yours in Options first.</p>
@@ -59,6 +62,11 @@
                         <dd>@metadata.Snippet?.PublishedAtDateTimeOffset?.LocalDateTime.ToString("d")</dd>
                         <dt>Views:</dt>
                         <dd>@metadata.Statistics?.ViewCount?.ToString("N0")</dd>
+                        @if (metadata.DownloadedAt is { } downloadedAt)
+                        {
+                            <dt>Downloaded:</dt>
+                            <dd>@downloadedAt.LocalDateTime.ToString("d") (@FormatAge(downloadedAt))</dd>
+                        }
                     </dl>
                     @if (isBusy)
                     {
@@ -75,6 +83,13 @@
                             </div>
                         </div>
                     }
+                    else if (metadata.DownloadedAt != null)
+                    {
+                        <div class="video-actions">
+                            <button type="button" class="button" @onclick="DownloadAgain"
+                                    title="Replace the saved comments with the ones on YouTube now">Download again</button>
+                        </div>
+                    }
                 </div>
             </fieldset>
 
@@ -88,6 +103,17 @@
                                 <p>Downloading comments needs a YouTube API key.</p>
                                 <p>Enter your key in Options. It's saved in this browser only.</p>
                                 <p><button type="button" class="button" @onclick="settings.ShowOptions">Options…</button></p>
+                            </div>
+                        </div>
+                    }
+                    @if (!isBusy && metadata is { IsOutdated: true, DownloadedAt: { } outdatedAt })
+                    {
+                        <div class="message" role="status">
+                            <img src="icons/warning.svg" width="32" height="32" alt=""/>
+                            <div>
+                                <p>These comments were downloaded @FormatAge(outdatedAt), so they may be out of date.</p>
+                                <p>YouTube asks apps not to keep its data for more than 30 days. Click Download again
+                                    to get the comments as they are now, without the ones that were deleted since.</p>
                             </div>
                         </div>
                     }

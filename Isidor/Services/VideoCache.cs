@@ -14,7 +14,19 @@ public sealed class VideoCache
 
     private bool persistenceRequested;
 
-    public Task<Video?> GetMetadata(string videoId) => Read<Video>(MetadataFile(videoId));
+    /// <summary>
+    /// The saved details of a video. Videos saved before the download time was recorded get the time their
+    /// comments file was written instead.
+    /// </summary>
+    public async Task<SavedVideo?> GetMetadata(string videoId)
+    {
+        var metadata = await Read<SavedVideo>(MetadataFile(videoId));
+        if (metadata is { DownloadedAt: null }) metadata.DownloadedAt = await GetFileTime(CommentsFile(videoId));
+        return metadata;
+    }
+
+    /// <summary>Video details from the API, ready to save.</summary>
+    public static SavedVideo ToSavedVideo(Video video) => Serializer.Deserialize<SavedVideo>(Serializer.Serialize(video));
 
     /// <summary>
     /// Reads the saved comment threads one by one, so the page can show them while the rest are read.
@@ -38,19 +50,24 @@ public sealed class VideoCache
 
     public Task<bool> HasComments(string videoId) => BrowserStorage.FileExists(CommentsFile(videoId));
 
-    public Task SaveMetadata(Video metadata) => Write(MetadataFile(metadata.Id), metadata);
+    public Task SaveMetadata(SavedVideo metadata) => Write(MetadataFile(metadata.Id), metadata);
 
     public Task SaveComments(string videoId, List<CommentThread> comments) => Write(CommentsFile(videoId), comments);
 
     /// <summary>The videos whose comments are saved. Videos saved without details only have their ID.</summary>
-    public async Task<List<Video>> GetVideos()
+    public async Task<List<SavedVideo>> GetVideos()
     {
         var names = (await BrowserStorage.ListFiles()).Split('\n', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
-        var videos = new List<Video>();
+        var videos = new List<SavedVideo>();
         foreach (var videoId in names.Where(name => name.EndsWith("~comments.json")).Select(name => name.Split('~')[0]))
         {
             var metadata = names.Contains(MetadataFile(videoId)) ? await GetMetadata(videoId) : null;
-            videos.Add(metadata ?? new Video { Id = videoId, Snippet = new VideoSnippet { Title = videoId, ChannelTitle = "" } });
+            videos.Add(metadata ?? new SavedVideo
+            {
+                Id = videoId,
+                Snippet = new VideoSnippet { Title = videoId, ChannelTitle = "" },
+                DownloadedAt = await GetFileTime(CommentsFile(videoId))
+            });
         }
 
         return videos;
@@ -81,6 +98,11 @@ public sealed class VideoCache
     private static string MetadataFile(string videoId) => $"{videoId}~metadata.json";
 
     private static string CommentsFile(string videoId) => $"{videoId}~comments.json";
+
+    private static async Task<DateTimeOffset?> GetFileTime(string name) =>
+        await BrowserStorage.GetLastModified(name) is >= 0 and var time
+            ? DateTimeOffset.FromUnixTimeMilliseconds((long)time).ToLocalTime()
+            : null;
 
     private static async Task<T?> Read<T>(string name)
     {

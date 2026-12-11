@@ -41,6 +41,15 @@ export async function fileExists(name) {
     }
 }
 
+export async function getLastModified(name) {
+    try {
+        return (await (await (await getCacheDirectory()).getFileHandle(name)).getFile()).lastModified;
+    } catch (error) {
+        if (error.name === "NotFoundError") return -1;
+        throw error;
+    }
+}
+
 export function takeFile(name, buffer) {
     buffer.set(loaded.get(name));
     loaded.delete(name);

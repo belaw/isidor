@@ -562,6 +562,14 @@ u {
     max-width: 420px;
 }
 
+.about-dialog {
+    max-width: 460px;
+}
+
+.about-dialog .dialog-body p:first-child {
+    margin-top: 0;
+}
+
 .field-row {
     display: flex;
     align-items: center;
@@ -616,7 +624,7 @@ u {
 
 .properties {
     display: grid;
-    grid-template-columns: 64px 1fr; /* a fixed label column keeps the values on whole pixels */
+    grid-template-columns: 72px 1fr; /* a fixed label column keeps the values on whole pixels */
     gap: 3px 12px;
     align-content: start;
     margin: 0;
@@ -643,6 +651,10 @@ u {
     gap: 5px;
     grid-column: 2;
     max-width: 480px;
+}
+
+.video-actions {
+    grid-column: 2;
 }
 
 .download-details {

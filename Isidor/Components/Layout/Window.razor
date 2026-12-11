@@ -33,6 +33,9 @@
             <button type="button" class="tool-button" @onclick="Settings.ShowOptions" title="API key and storage">
                 <img src="icons/options.svg" width="16" height="16" alt=""/>Options
             </button>
+            <button type="button" class="tool-button" @onclick="() => aboutOpen = true" title="Terms and privacy">
+                <img src="icons/about.svg" width="16" height="16" alt=""/>About
+            </button>
         </nav>
         @Bands
     </div>
@@ -47,7 +50,14 @@
     </div>
 </div>
 
+@if (aboutOpen)
+{
+    <AboutDialog OnClose="() => aboutOpen = false"/>
+}
+
 @code {
+    private bool aboutOpen;
+
     [Parameter, EditorRequired] public required string Title { get; set; }
     [Parameter] public RenderFragment? Bands { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }

@@ -16,6 +16,10 @@ internal static partial class BrowserStorage
     [JSImport("fileExists", Module)]
     public static partial Task<bool> FileExists(string name);
 
+    /// <summary>When a file was last written, in milliseconds since 1970, or -1 if there is no such file.</summary>
+    [JSImport("getLastModified", Module)]
+    public static partial Task<double> GetLastModified(string name);
+
     /// <summary>Copies the file loaded by <see cref="ReadFile"/> into a buffer of its size.</summary>
     [JSImport("takeFile", Module)]
     public static partial void TakeFile(string name, [JSMarshalAs<JSType.MemoryView>] Span<byte> buffer);
