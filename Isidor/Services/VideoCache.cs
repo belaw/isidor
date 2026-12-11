@@ -2,7 +2,7 @@ using Google.Apis.Json;
 using Google.Apis.YouTube.v3.Data;
 using Newtonsoft.Json;
 
-namespace YouTubeComments.Services;
+namespace Isidor.Services;
 
 /// <summary>Videos and their comments saved in the browser, so they open without using the API again.</summary>
 public sealed class VideoCache

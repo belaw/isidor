@@ -1,8 +1,8 @@
 using System.Runtime.Versioning;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using YouTubeComments.Components;
-using YouTubeComments.Services;
+using Isidor.Components;
+using Isidor.Services;
 
 [assembly: SupportedOSPlatform("browser")]
 

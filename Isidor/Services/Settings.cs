@@ -1,4 +1,4 @@
-namespace YouTubeComments.Services;
+namespace Isidor.Services;
 
 /// <summary>User settings, saved in the browser.</summary>
 public sealed class Settings

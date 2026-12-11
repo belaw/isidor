@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices.JavaScript;
 using Google.Apis.YouTube.v3.Data;
 using Microsoft.AspNetCore.Components;
-using YouTubeComments.Services;
+using Isidor.Services;
 
-namespace YouTubeComments.Components.Pages;
+namespace Isidor.Components.Pages;
 
 public partial class CachedVideos : ComponentBase
 {

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices.JavaScript;
 
-namespace YouTubeComments.Services;
+namespace Isidor.Services;
 
 /// <summary>The functions of wwwroot/js/storage.js.</summary>
 internal static partial class BrowserStorage

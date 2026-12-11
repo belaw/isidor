@@ -29,7 +29,7 @@ jobs:
         run: dotnet workload install wasm-tools
 
       - name: Publish
-        run: dotnet publish YouTubeComments/YouTubeComments.csproj -c Release -o publish
+        run: dotnet publish Isidor/Isidor.csproj -c Release -o publish
 
       - name: Prepare for GitHub Pages
         run: python3 .github/scripts/prepare-pages.py publish/wwwroot "/${{ github.event.repository.name }}/"

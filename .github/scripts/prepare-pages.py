@@ -1,6 +1,6 @@
 """Prepares the published app for GitHub Pages.
 
-Usage: python prepare-pages.py <published wwwroot folder> <base path, e.g. /YouTubeComments/>
+Usage: python prepare-pages.py <published wwwroot folder> <base path, e.g. /isidor/>
 
 - Points <base href> at the path the site is served from, so links and files resolve under it.
 - Adds a Content Security Policy. Comments contain HTML from YouTube, and the API key is kept in the

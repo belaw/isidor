@@ -98,7 +98,7 @@ function countVideos(names) {
 export async function exportFiles(onProgress) {
     let target;
     try {
-        target = await window.showDirectoryPicker({ id: "youtube-comments-export", mode: "readwrite" });
+        target = await window.showDirectoryPicker({ id: "isidor-export", mode: "readwrite" });
     } catch (error) {
         if (error.name === "AbortError") return -1;
         throw error;

@@ -1,6 +1,8 @@
-# YouTube Comments
+# Isidor
 
-Download and browse every comment and reply on a YouTube video, in a window that looks like classic Windows (95 to 2000).
+Comment search for YouTube.
+
+Search every comment and reply on a YouTube video. The app downloads them all into one page, so your browser's Find (Ctrl+F) searches the whole discussion, in a window that looks like classic Windows (95 to 2000).
 
 The app runs entirely in your browser (Blazor WebAssembly), so it can be hosted as static files on GitHub Pages. Your API key and the downloaded comments stay in your browser.
 
@@ -29,7 +31,7 @@ Saved videos are stored in the browser's private file storage for the site (the 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```sh
-cd YouTubeComments
+cd Isidor
 dotnet run
 ```
 
@@ -39,7 +41,7 @@ Release builds are compiled ahead of time to WebAssembly, which makes opening la
 
 ```sh
 dotnet workload install wasm-tools
-dotnet publish YouTubeComments -c Release -o publish
+dotnet publish Isidor -c Release -o publish
 ```
 
 (With a newer SDK than .NET 10, install `wasm-tools-net10` instead.)
@@ -49,6 +51,10 @@ dotnet publish YouTubeComments -c Release -o publish
 The workflow in `.github/workflows/pages.yml` builds the app and deploys it on every push to `main`. To turn it on, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**. The app is then served at `https://<user>.github.io/<repository>/`.
 
 `.github/scripts/prepare-pages.py` adjusts the published files for that address and adds a Content Security Policy: comments contain HTML from YouTube, so only the app's own scripts may run and data may only be sent to Google's API.
+
+## Name
+
+Named after Isidore of Seville, who gathered the knowledge of his time into one encyclopedia, the *Etymologiae*.
 
 ## License
 

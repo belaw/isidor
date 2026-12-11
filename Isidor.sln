@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YouTubeComments", "YouTubeComments\YouTubeComments.csproj", "{642C1BB4-F9D9-4697-A975-4660A61D2F11}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Isidor", "Isidor\Isidor.csproj", "{642C1BB4-F9D9-4697-A975-4660A61D2F11}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -3,9 +3,9 @@ using System.Text.RegularExpressions;
 using Google;
 using Google.Apis.YouTube.v3.Data;
 using Microsoft.AspNetCore.Components;
-using YouTubeComments.Services;
+using Isidor.Services;
 
-namespace YouTubeComments.Components.Pages;
+namespace Isidor.Components.Pages;
 
 public partial class Comments : IDisposable
 {
@@ -34,7 +34,7 @@ public partial class Comments : IDisposable
 
     private int totalResults => youTubeComments.Sum(thread => 1 + (thread.Replies?.Comments?.Count ?? 0));
 
-    private string windowTitle => metadata.Snippet?.Title is { } title ? $"{title} - YouTube Comments" : "YouTube Comments";
+    private string windowTitle => metadata.Snippet?.Title is { } title ? $"{title} - Isidor" : "Isidor";
 
     // YouTube's comment count includes comments the API doesn't return, so the download can
     // finish short of 100%; never show more than that either.

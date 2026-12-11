@@ -3,7 +3,7 @@ using Google.Apis.Services;
 using Google.Apis.YouTube.v3;
 using Google.Apis.YouTube.v3.Data;
 
-namespace YouTubeComments.Services;
+namespace Isidor.Services;
 
 /// <summary>Calls the YouTube Data API with the key from <see cref="Settings"/>.</summary>
 public sealed class YouTubeClient(Settings settings)
@@ -22,7 +22,7 @@ public sealed class YouTubeClient(Settings settings)
                 service = new YouTubeService(new BaseClientService.Initializer
                 {
                     ApiKey = apiKey,
-                    ApplicationName = "YouTubeComments",
+                    ApplicationName = "Isidor",
                     // The browser already decompresses responses; the library would try to do it again.
                     GZipEnabled = false
                 });
