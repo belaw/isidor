@@ -49,3 +49,7 @@ dotnet publish YouTubeComments -c Release -o publish
 The workflow in `.github/workflows/pages.yml` builds the app and deploys it on every push to `main`. To turn it on, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**. The app is then served at `https://<user>.github.io/<repository>/`.
 
 `.github/scripts/prepare-pages.py` adjusts the published files for that address and adds a Content Security Policy: comments contain HTML from YouTube, so only the app's own scripts may run and data may only be sent to Google's API.
+
+## License
+
+[MIT](LICENSE)
