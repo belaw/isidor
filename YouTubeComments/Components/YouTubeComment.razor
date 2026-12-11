@@ -1,0 +1,41 @@
+@using System.Text.Json
+@using YouTubeComments.Model
+
+@code {
+    private string? json;
+    [Parameter] public required CommentSnippet commentSnippet { get; set; }
+    [Parameter] public required string id { get; set; }
+    [Parameter] public required string videoId { get; set; }
+    [Parameter] public string? searchText { get; set; }
+}
+
+<div class="border p-2 m-1">
+    <div class="row">
+        <div class="col">
+            <a href="@commentSnippet.authorProfileImageUrl.Replace("=s48-", "=s1000-")"><img alt="Profile Image"
+                                                                 src="@commentSnippet.authorProfileImageUrl"/></a>
+            <a href="@commentSnippet.authorChannelUrl">@commentSnippet.authorDisplayName</a>:
+        </div>
+        <div class="col text-end">
+            <a href="https://youtube.com/watch?v=@videoId&lc=@id">@commentSnippet.publishedAt</a>
+        </div>
+    </div>
+    <div class="row">
+        <div class="comment-text">@((MarkupString)commentSnippet.textDisplay)</div>
+    </div>
+    <div class="row align-items-center">
+        <div class="col">@commentSnippet.likeCount likes</div>
+        <div class="col text-end">
+            <button class="btn btn-sm btn-link"
+                    @onclick="() => json = json==null?JsonSerializer.Serialize(commentSnippet, new JsonSerializerOptions {WriteIndented=true}):null">
+                json
+            </button>
+        </div>
+    </div>
+    @if (json != null)
+    {
+        <div class="row">
+            <pre><code>@json</code></pre>
+        </div>
+    }
+</div>

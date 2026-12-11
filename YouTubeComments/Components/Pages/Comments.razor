@@ -1,0 +1,67 @@
+﻿@page "/"
+@page "/comments/{Id}"
+@using System.Globalization
+@attribute [StreamRendering]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<PageTitle>YouTube Comments</PageTitle>
+
+<div class="container">
+    <form @onsubmit="FormSubmitted">
+        <div class="mb-3">
+            <label for="id-entry" class="form-label">YouTube Video URL / ID</label>
+            <input id="id-entry" type="text" class="form-control"
+                   @bind-value="enteredId"
+                   @bind-value:event="oninput"
+                   aria-describedby="recognizedId">
+            <div id="recognizedId" class="form-text font-monospace">@GetYouTubeId(enteredId)</div>
+        </div>
+        <input class="form-control" type="submit">
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(id))
+    {
+        <hr>
+
+        @if (isBusy)
+        {
+            <div>
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                Loading! ヾ(•ω•`)o @(((double)totalResults / (metadata.Statistics?.CommentCount ?? 1)).ToString("P2"))
+                <div class="progress" role="progressbar" aria-label="Comments loaded" aria-valuenow="0"
+                     aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar"
+                         style="width: @(((double)totalResults / (metadata.Statistics?.CommentCount ?? 1) * 100).ToString("F1", CultureInfo.InvariantCulture))%"></div>
+                </div>
+            </div>
+        }
+
+        <h1>@totalResults Comments - @metadata.Snippet?.Title</h1>
+
+        foreach (var commentThread in youTubeComments)
+        {
+            <YouTubeComment id="@commentThread.id" videoId="@id"
+                            commentSnippet="commentThread.snippet.topLevelComment.snippet"/>
+            if (commentThread.replies is null)
+            {
+                continue;
+            }
+
+            <div class="border p-2 m-1">
+                <a data-bs-toggle="collapse" href="#collapse@(commentThread.id)" aria-expanded="false"
+                   aria-controls="collapse@(commentThread.id)">
+                    @commentThread.snippet.totalReplyCount @(commentThread.snippet.totalReplyCount == 1 ? "Reply" : "Replies")
+                </a>
+                <div class="collapse show" id="collapse@(commentThread.id)">
+                    @foreach (var reply in commentThread.replies.comments)
+                    {
+                        <YouTubeComment id="@reply.id" videoId="@commentThread.snippet.videoId"
+                                        commentSnippet="reply.snippet"/>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

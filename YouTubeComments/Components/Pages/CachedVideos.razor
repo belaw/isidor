@@ -1,0 +1,12 @@
+@page "/cached"
+
+<div class="container">
+    <h1>Cached Videos</h1>
+
+    <ul>
+        @foreach (var video in videos)
+        {
+            <li><a href="/comments/@video.Id">@video.Snippet.ChannelTitle - @video.Snippet.Title</a></li>
+        }
+    </ul>
+</div>

@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+/packages/
+
+# IDEs
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+riderModule.iml
+/_ReSharper.Caches/
+
+# Client-side libraries (restored by LibMan on build)
+/YouTubeComments/wwwroot/lib/
+
+# Downloaded comment cache
+/YouTubeComments/.cache/
+
+# OS
+.DS_Store
+Thumbs.db
