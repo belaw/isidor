@@ -1,36 +1,98 @@
-using Google.Apis.Json;
+using System.Runtime.InteropServices.JavaScript;
 using Google.Apis.YouTube.v3.Data;
 using Microsoft.AspNetCore.Components;
+using YouTubeComments.Services;
 
 namespace YouTubeComments.Components.Pages;
 
 public partial class CachedVideos : ComponentBase
 {
-    private List<Video> videos = [];
+    private const string ImportInputId = "import-folder";
 
-    protected override void OnInitialized() => videos = LoadVideos().ToList();
+    private List<Video>? videos;
+    private bool canExport;
+    private string statusText = "";
 
-    private static IEnumerable<Video> LoadVideos()
+    // The copy in progress, shown in a dialog once the folder is chosen.
+    private string? transferTitle;
+    private string? transferText;
+    private int transferDone;
+    private int? transferTotal;
+
+    private string? errorTitle;
+    private string? errorText;
+
+    [Inject] private VideoCache videoCache { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
     {
-        var fileGroups = Directory.Exists(".cache")
-            ? Directory.EnumerateFiles(".cache", "*.json").GroupBy(path => Path.GetFileNameWithoutExtension(path).Split('~')[0]).ToList()
-            : [];
-        foreach (var fileGroup in fileGroups.Where(fileGroup => fileGroup.Any(path => path.EndsWith("~comments.json"))))
-        {
-            if (fileGroup.Count() == 1)
+        canExport = videoCache.CanExport;
+        await LoadVideos();
+    }
+
+    private async Task LoadVideos()
+    {
+        statusText = "Opening…";
+        videos = await videoCache.GetVideos();
+        statusText = videos.Count == 1 ? "1 object" : $"{videos.Count:N0} objects";
+    }
+
+    private void OpenImportPicker() => videoCache.OpenFolderPicker(ImportInputId);
+
+    private async Task Import()
+    {
+        await Transfer("Importing", "Copying videos into this browser…", "Import failed",
+            async () =>
             {
-                yield return new Video
+                var count = await videoCache.Import(ImportInputId, ShowProgress);
+                await LoadVideos();
+                statusText = count switch
                 {
-                    Id = fileGroup.Key, Snippet = new VideoSnippet { Title = fileGroup.Key, ChannelTitle = "" }
+                    0 => "The folder has no exported videos",
+                    1 => "Imported 1 video",
+                    _ => $"Imported {count:N0} videos"
                 };
-            }
-            else
+            });
+    }
+
+    private async Task Export()
+    {
+        await Transfer("Exporting", "Copying the saved videos into the folder…", "Export failed",
+            async () =>
             {
-                using var metadataReadStream =
-                    File.OpenRead(fileGroup.Single(path => path.EndsWith("~metadata.json")));
-                yield return NewtonsoftJsonSerializer.Instance.Deserialize<Video>(metadataReadStream) ??
-                             throw new Exception($"Couldn't deserialize contents of file {fileGroup}");
-            }
+                var count = await videoCache.Export(ShowProgress);
+                if (count >= 0) statusText = count == 1 ? "Exported 1 video" : $"Exported {count:N0} videos";
+            });
+    }
+
+    private async Task Transfer(string title, string text, string failedTitle, Func<Task> copy)
+    {
+        transferTitle = title;
+        transferText = text;
+        transferDone = 0;
+        transferTotal = null;
+        try
+        {
+            await copy();
         }
+        catch (JSException exception)
+        {
+            errorTitle = failedTitle;
+            errorText = exception.Message.Contains("QuotaExceeded")
+                ? "There isn't enough free disk space for the videos."
+                : $"The videos couldn't be copied. {exception.Message}";
+            statusText = failedTitle;
+        }
+        finally
+        {
+            transferTitle = null;
+        }
+    }
+
+    private void ShowProgress(int done, int total)
+    {
+        transferDone = done;
+        transferTotal = total;
+        StateHasChanged();
     }
 }

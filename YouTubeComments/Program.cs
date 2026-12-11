@@ -1,41 +1,18 @@
-using Google.Apis.Services;
-using Google.Apis.YouTube.v3;
+using System.Runtime.Versioning;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using YouTubeComments.Components;
+using YouTubeComments.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+[assembly: SupportedOSPlatform("browser")]
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.RootComponents.Add<App>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddSingleton(_ => new YouTubeService(new BaseClientService.Initializer
-{
-    ApiKey = builder.Configuration["YouTube:ApiKey"],
-    ApplicationName = "YouTubeComments"
-}));
+builder.Services.AddSingleton<Settings>();
+builder.Services.AddSingleton<VideoCache>();
+builder.Services.AddSingleton<YouTubeClient>();
 
-var app = builder.Build();
-
-if (string.IsNullOrWhiteSpace(app.Configuration["YouTube:ApiKey"]))
-{
-    app.Logger.LogWarning("No YouTube API key configured, only cached videos can be viewed. " +
-                          "Set \"YouTube:ApiKey\" via user-secrets or the YouTube__ApiKey environment variable.");
-}
-
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
-
-app.UseHttpsRedirection();
-
-app.UseAntiforgery();
-
-app.MapStaticAssets();
-app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
-
-app.Run();
+await BrowserStorage.Load();
+await builder.Build().RunAsync();

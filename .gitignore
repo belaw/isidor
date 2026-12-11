@@ -13,8 +13,11 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 
-# Downloaded comment cache
+# Comment cache of the old server version of the app
 /YouTubeComments/.cache/
+
+# Local publish output
+/publish/
 
 # OS
 .DS_Store

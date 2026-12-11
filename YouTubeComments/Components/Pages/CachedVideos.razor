@@ -1,18 +1,37 @@
 @page "/cached"
+@using System.Globalization
 
 <PageTitle>Cached - YouTube Comments</PageTitle>
 
 <Window Title="Cached - YouTube Comments">
+    <Bands>
+        <div class="band" role="toolbar" aria-label="Saved videos">
+            <span class="gripper"></span>
+            <button type="button" class="tool-button" @onclick="OpenImportPicker" disabled="@(transferTitle != null)"
+                    title="Copy the videos in an exported folder into this browser">
+                <img src="icons/import.svg" width="16" height="16" alt=""/>Import…
+            </button>
+            <input id="@ImportInputId" type="file" webkitdirectory hidden @onchange="Import"/>
+            <button type="button" class="tool-button" @onclick="Export" disabled="@(!canExport || transferTitle != null)"
+                    title="@(canExport ? "Copy all saved videos into a folder, as a backup or to move them to another browser" : "This browser can't save folders. Use Chrome or Edge to export.")">
+                <img src="icons/export.svg" width="16" height="16" alt=""/>Export…
+            </button>
+        </div>
+    </Bands>
     <ChildContent>
         <div class="sunken-panel main-panel">
             <div class="scroll">
-                @if (videos.Count == 0)
+                @if (videos == null)
+                {
+                }
+                else if (videos.Count == 0)
                 {
                     <div class="message">
                         <img src="icons/folder.svg" width="32" height="32" alt="" style="image-rendering: pixelated"/>
                         <div>
                             <p>No videos have been downloaded yet.</p>
-                            <p>Go <a href="">Home</a> and enter a YouTube video URL to download its comments.</p>
+                            <p>Go <a href="">Home</a> and enter a YouTube video URL to download its comments,
+                                or import videos you exported before.</p>
                         </div>
                     </div>
                 }
@@ -40,7 +59,7 @@
                                 <td>
                                     <span class="name">
                                         <img src="icons/video.svg" width="16" height="16" alt=""/>
-                                        <a href="/comments/@video.Id" title="@video.Snippet.Title">@video.Snippet.Title</a>
+                                        <a href="comments/@video.Id" title="@video.Snippet.Title">@video.Snippet.Title</a>
                                     </span>
                                 </td>
                                 <td title="@video.Snippet.ChannelTitle">@video.Snippet.ChannelTitle</td>
@@ -55,6 +74,48 @@
         </div>
     </ChildContent>
     <StatusBar>
-        <span class="status-pane grow">@(videos.Count == 1 ? "1 object" : $"{videos.Count:N0} objects")</span>
+        <span class="status-pane grow">@statusText</span>
     </StatusBar>
 </Window>
+
+@if (transferTitle != null && transferTotal != null)
+{
+    <div class="dialog-layer modal">
+        <div class="window dialog" role="dialog" aria-modal="true" aria-labelledby="transfer-title">
+            <div class="title-bar">
+                <span class="title-bar-text" id="transfer-title">@transferTitle</span>
+            </div>
+            <div class="dialog-content transfer">
+                <p>@transferText</p>
+                <div class="progress-bar" role="progressbar" aria-label="Files copied" aria-valuemin="0"
+                     aria-valuemax="@transferTotal" aria-valuenow="@transferDone">
+                    <div class="progress-fill"
+                         style="--progress: @((transferTotal > 0 ? transferDone / (double)transferTotal : 1).ToString("0.####", CultureInfo.InvariantCulture))"></div>
+                </div>
+                <p>@($"{transferDone:N0} of {transferTotal:N0} files")</p>
+            </div>
+        </div>
+    </div>
+}
+
+@if (errorText != null)
+{
+    <div class="dialog-layer modal">
+        <div class="window dialog" role="alertdialog" aria-modal="true" aria-labelledby="transfer-error-title"
+             aria-describedby="transfer-error-text">
+            <div class="title-bar">
+                <span class="title-bar-text" id="transfer-error-title">@errorTitle</span>
+                <div class="title-bar-controls">
+                    <button type="button" class="title-bar-button close" aria-label="Close" @onclick="() => errorText = null"></button>
+                </div>
+            </div>
+            <div class="dialog-body">
+                <img src="icons/error.svg" width="32" height="32" alt=""/>
+                <p id="transfer-error-text">@errorText</p>
+            </div>
+            <div class="dialog-buttons">
+                <button type="button" class="button default" autofocus @onclick="() => errorText = null">OK</button>
+            </div>
+        </div>
+    </div>
+}

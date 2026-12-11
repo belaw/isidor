@@ -1,13 +1,11 @@
-﻿@page "/"
+@page "/"
 @page "/comments/{Id}"
 @using System.Globalization
-@attribute [StreamRendering]
-@rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 <PageTitle>@windowTitle</PageTitle>
 
 <Window Title="@windowTitle">
-    <AddressBar>
+    <Bands>
         <form class="band address-bar" @onsubmit="FormSubmitted">
             <span class="gripper"></span>
             <label for="address">A<u>d</u>dress</label>
@@ -17,7 +15,7 @@
                    @bind-value:event="oninput"/>
             <button type="submit" class="button default">Go</button>
         </form>
-    </AddressBar>
+    </Bands>
 
     <ChildContent>
         @if (string.IsNullOrWhiteSpace(id))
@@ -30,6 +28,11 @@
                             <p>Type or paste a YouTube video URL or ID in the Address bar, then press Enter.</p>
                             <p>All comments and replies are downloaded and saved, so the video opens instantly next time.
                                 Downloaded videos are listed under <a href="cached">Cached</a>.</p>
+                            @if (!settings.HasApiKey)
+                            {
+                                <p>Downloading needs a free YouTube API key. Enter yours in Options first.</p>
+                                <p><button type="button" class="button" @onclick="settings.ShowOptions">Options…</button></p>
+                            }
                         </div>
                     </div>
                 </div>
@@ -60,10 +63,10 @@
                     {
                         <div class="download-progress">
                             <div>@statusText</div>
-                            <div class="progress-bar" role="progressbar" aria-label="Comments downloaded"
-                                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)(progress * 100))">
+                            <div class="progress-bar" role="progressbar" aria-label="@statusText"
+                                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)((progress ?? 0) * 100))">
                                 <div class="progress-fill"
-                                     style="--progress: @progress.ToString("0.####", CultureInfo.InvariantCulture)"></div>
+                                     style="--progress: @((progress ?? 0).ToString("0.####", CultureInfo.InvariantCulture))"></div>
                             </div>
                             <div class="download-details">
                                 <span>@progressText</span>
@@ -76,6 +79,17 @@
 
             <div class="sunken-panel main-panel">
                 <div class="scroll">
+                    @if (needsApiKey)
+                    {
+                        <div class="message" role="alert">
+                            <img src="icons/warning.svg" width="32" height="32" alt=""/>
+                            <div>
+                                <p>Downloading comments needs a YouTube API key.</p>
+                                <p>Enter your key in Options. It's saved in this browser only.</p>
+                                <p><button type="button" class="button" @onclick="settings.ShowOptions">Options…</button></p>
+                            </div>
+                        </div>
+                    }
                     @if (errorMessage != null)
                     {
                         <div class="message" role="alert">
@@ -83,27 +97,17 @@
                             <div>
                                 <p>The comments couldn't be downloaded.</p>
                                 <p>@errorMessage</p>
+                                @if (apiKeyRejected)
+                                {
+                                    <p><button type="button" class="button" @onclick="settings.ShowOptions">Options…</button></p>
+                                }
                             </div>
                         </div>
                     }
-                    @foreach (var commentThread in youTubeComments)
+                    @* Blocks of threads that stop re-rendering once full, so adding comments only touches the last one. *@
+                    @for (var start = 0; start < youTubeComments.Count; start += CommentBlock.Size)
                     {
-                        <div class="thread">
-                            <YouTubeComment id="@commentThread.Id" videoId="@id"
-                                            commentSnippet="commentThread.Snippet.TopLevelComment.Snippet"/>
-                            @if (commentThread.Replies?.Comments is { Count: > 0 } replies)
-                            {
-                                <details class="replies" open>
-                                    <summary>@(replies.Count == 1 ? "1 reply" : $"{replies.Count:N0} replies")</summary>
-                                    <div class="reply-list">
-                                        @foreach (var reply in replies)
-                                        {
-                                            <YouTubeComment id="@reply.Id" videoId="@id" commentSnippet="reply.Snippet"/>
-                                        }
-                                    </div>
-                                </details>
-                            }
-                        </div>
+                        <CommentBlock Threads="youTubeComments" Start="start" VideoId="@id"/>
                     }
                 </div>
             </div>

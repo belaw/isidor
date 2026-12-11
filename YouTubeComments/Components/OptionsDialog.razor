@@ -1,0 +1,91 @@
+@using YouTubeComments.Services
+@inject Settings Settings
+@inject VideoCache VideoCache
+
+<div class="dialog-layer modal">
+    <form class="window dialog options-dialog" role="dialog" aria-modal="true" aria-labelledby="options-title"
+          @onsubmit="Save" @onkeydown="OnKeyDown">
+        <div class="title-bar">
+            <span class="title-bar-text" id="options-title">Options</span>
+            <div class="title-bar-controls">
+                <button type="button" class="title-bar-button close" aria-label="Close" @onclick="OnClose"></button>
+            </div>
+        </div>
+        <div class="dialog-content">
+            <fieldset class="group-box">
+                <legend>YouTube API key</legend>
+                <p>
+                    Comments are downloaded with the YouTube Data API, which needs a free API key from Google.
+                    <a href="https://developers.google.com/youtube/v3/getting-started#before-you-start" target="_blank"
+                       rel="noopener noreferrer">How to get a key</a>
+                </p>
+                <div class="field-row">
+                    <label for="api-key">API <u>k</u>ey:</label>
+                    <input id="api-key" class="text-field" type="text" accesskey="k" autocomplete="off" spellcheck="false"
+                           @bind="apiKey" @ref="apiKeyInput"/>
+                </div>
+                <p>The key is saved in this browser only and is only sent to YouTube.</p>
+            </fieldset>
+            <fieldset class="group-box">
+                <legend>Saved videos</legend>
+                <p>@storageText</p>
+            </fieldset>
+        </div>
+        <div class="dialog-buttons">
+            <button type="submit" class="button default">OK</button>
+            <button type="button" class="button" @onclick="OnClose">Cancel</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    private string? apiKey;
+    private string storageText = "Counting…";
+    private ElementReference apiKeyInput;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        apiKey = Settings.ApiKey;
+        var videoCount = await VideoCache.GetVideoCount();
+        var usage = FormatSize(await VideoCache.GetStorageUsage());
+        storageText = videoCount switch
+        {
+            0 => "No videos are saved in this browser yet.",
+            1 => $"1 video is saved in this browser, using {usage}.",
+            _ => $"{videoCount:N0} videos are saved in this browser, using {usage}."
+        };
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await apiKeyInput.FocusAsync();
+    }
+
+    private async Task Save()
+    {
+        Settings.ApiKey = apiKey;
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await OnClose.InvokeAsync();
+    }
+
+    // Like Explorer: 1,024-based units with three significant digits.
+    private static string FormatSize(long bytes)
+    {
+        string[] units = ["bytes", "KB", "MB", "GB", "TB"];
+        double size = bytes;
+        var unit = 0;
+        while (size >= 1000 && unit < units.Length - 1)
+        {
+            size /= 1024;
+            unit++;
+        }
+
+        return unit == 0 ? $"{bytes:N0} bytes" : $"{size.ToString(size < 10 ? "0.##" : size < 100 ? "0.#" : "0")} {units[unit]}";
+    }
+}

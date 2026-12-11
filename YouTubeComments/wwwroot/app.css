@@ -163,6 +163,7 @@ u {
 .tool-button,
 .button,
 .address-bar label,
+.field-row label,
 .group-box legend,
 .status-pane:not(.grow),
 .comment-footer > span,
@@ -490,34 +491,27 @@ u {
 
 /* ------------------------------------------------------------------ Dialogs */
 
-#blazor-error-ui,
-#components-reconnect-modal {
+#blazor-error-ui {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 1000;
 }
 
-#components-reconnect-modal.components-reconnect-show,
-#components-reconnect-modal.components-reconnect-failed,
-#components-reconnect-modal.components-reconnect-paused,
-#components-reconnect-modal.components-reconnect-resume-failed,
-#components-reconnect-modal.components-reconnect-rejected {
-    display: block;
-}
-
-/* Grid centering instead of a transform keeps the text on whole pixels. */
+/* Grid centering instead of a transform keeps the text on whole pixels. Centering only lands on
+   whole pixels when the space left over is even, so the layer and the dialog have even sizes. */
 .dialog-layer {
     display: grid;
     place-items: center;
-    width: 100%;
-    height: 100%;
+    width: round(down, 100%, 2px);
+    height: round(down, 100%, 2px);
     padding: 16px;
 }
 
 .dialog {
     width: 100%;
     max-width: 380px;
+    height: calc-size(auto, round(up, size, 2px));
 }
 
 .dialog-body {
@@ -538,29 +532,51 @@ u {
     padding: 8px 12px 10px;
 }
 
-/* Only the message and button for the current reconnection state are shown. */
-#components-reconnect-modal [data-state] {
-    display: none;
+/* Dialogs opened from the app block the window behind them, like modal dialogs do. */
+.dialog-layer.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
 }
 
-#components-reconnect-modal.components-reconnect-show:not(.components-reconnect-retrying) [data-state~="show"],
-#components-reconnect-modal.components-reconnect-retrying [data-state~="retrying"],
-#components-reconnect-modal.components-reconnect-failed [data-state~="failed"],
-#components-reconnect-modal.components-reconnect-paused [data-state~="paused"],
-#components-reconnect-modal.components-reconnect-resume-failed [data-state~="ended"],
-#components-reconnect-modal.components-reconnect-rejected [data-state~="ended"] {
-    display: revert;
+/* Dialogs with group boxes or a progress bar rather than an icon and a message. */
+.dialog-content {
+    display: grid;
+    gap: 8px;
+    padding: 10px 10px 2px;
 }
 
-#components-reconnect-modal .dialog-buttons:has(> [data-state]) {
-    display: none;
+.dialog-content p {
+    margin: 0;
+    line-height: 15px;
 }
 
-#components-reconnect-modal.components-reconnect-failed .dialog-buttons:has(> [data-state]),
-#components-reconnect-modal.components-reconnect-paused .dialog-buttons:has(> [data-state]),
-#components-reconnect-modal.components-reconnect-resume-failed .dialog-buttons:has(> [data-state]),
-#components-reconnect-modal.components-reconnect-rejected .dialog-buttons:has(> [data-state]) {
+.dialog-content .group-box {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 10px 10px;
+}
+
+.options-dialog {
+    max-width: 420px;
+}
+
+.field-row {
     display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.field-row .text-field {
+    flex: 1;
+    min-width: 0;
+}
+
+/* While the app downloads, Blazor reports its progress in --blazor-load-percentage. */
+.progress-fill.startup-progress {
+    width: var(--blazor-load-percentage, 0%);
+    width: round(down, var(--blazor-load-percentage, 0%), 10px);
 }
 
 /* ------------------------------------------------------------------ Pages */

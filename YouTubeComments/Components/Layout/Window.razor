@@ -1,4 +1,6 @@
 @* The application window: title bar, toolbar, page content and status bar. *@
+@inject IJSRuntime JS
+@inject YouTubeComments.Services.Settings Settings
 
 <div class="window main-window">
     <div class="title-bar">
@@ -14,10 +16,10 @@
     <div class="rebar">
         <nav class="band" aria-label="Toolbar">
             <span class="gripper"></span>
-            <button type="button" class="tool-button" onclick="history.back()" title="Back">
+            <button type="button" class="tool-button" @onclick='async () => await JS.InvokeVoidAsync("history.back")' title="Back">
                 <img src="icons/back.svg" width="16" height="16" alt=""/>Back
             </button>
-            <button type="button" class="tool-button" onclick="history.forward()" title="Forward">
+            <button type="button" class="tool-button" @onclick='async () => await JS.InvokeVoidAsync("history.forward")' title="Forward">
                 <img src="icons/forward.svg" width="16" height="16" alt=""/>Forward
             </button>
             <span class="tool-separator"></span>
@@ -27,8 +29,12 @@
             <NavLink class="tool-button" href="cached" title="Cached videos">
                 <img src="icons/folder.svg" width="16" height="16" alt=""/>Cached
             </NavLink>
+            <span class="tool-separator"></span>
+            <button type="button" class="tool-button" @onclick="Settings.ShowOptions" title="API key and storage">
+                <img src="icons/options.svg" width="16" height="16" alt=""/>Options
+            </button>
         </nav>
-        @AddressBar
+        @Bands
     </div>
 
     <div class="window-body">
@@ -43,7 +49,7 @@
 
 @code {
     [Parameter, EditorRequired] public required string Title { get; set; }
-    [Parameter] public RenderFragment? AddressBar { get; set; }
+    [Parameter] public RenderFragment? Bands { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public RenderFragment? StatusBar { get; set; }
 }

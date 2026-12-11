@@ -1,0 +1,95 @@
+@using Google.Apis.YouTube.v3.Data
+@using Newtonsoft.Json
+
+@* Comments are drawn here directly rather than as a component each: large videos have tens of
+   thousands, and a component per comment makes opening them noticeably slower. *@
+@for (var index = Start; index < end; index++)
+{
+    var thread = Threads[index];
+    <div class="thread">
+        @RenderComment(thread.Id, thread.Snippet.TopLevelComment.Snippet)
+        @if (thread.Replies?.Comments is { Count: > 0 } replies)
+        {
+            <details class="replies" open>
+                <summary>@(replies.Count == 1 ? "1 reply" : $"{replies.Count:N0} replies")</summary>
+                <div class="reply-list">
+                    @foreach (var reply in replies)
+                    {
+                        @RenderComment(reply.Id, reply.Snippet)
+                    }
+                </div>
+            </details>
+        }
+    </div>
+}
+
+@code {
+    public const int Size = 500;
+
+    private List<CommentThread>? renderedThreads;
+    private int renderedEnd;
+
+    // The JSON shown under comments, by comment ID.
+    private readonly Dictionary<string, string> openJson = [];
+    private bool jsonToggled;
+
+    /// <summary>All threads of the video; this block shows <see cref="Size"/> of them from <see cref="Start"/>.</summary>
+    [Parameter, EditorRequired] public required List<CommentThread> Threads { get; set; }
+
+    [Parameter, EditorRequired] public required int Start { get; set; }
+
+    [Parameter, EditorRequired] public required string VideoId { get; set; }
+
+    private int end => Math.Min(Start + Size, Threads.Count);
+
+    // Comments never change once loaded; a block only re-renders while it fills up or when a JSON view is toggled.
+    protected override bool ShouldRender() => jsonToggled || !ReferenceEquals(renderedThreads, Threads) || renderedEnd != end;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(renderedThreads, Threads)) openJson.Clear();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        renderedThreads = Threads;
+        renderedEnd = end;
+        jsonToggled = false;
+    }
+
+    private void ToggleJson(string id, CommentSnippet snippet)
+    {
+        if (!openJson.Remove(id)) openJson[id] = JsonConvert.SerializeObject(snippet, Formatting.Indented);
+        jsonToggled = true;
+    }
+
+    private static bool IsEdited(CommentSnippet snippet) =>
+        snippet.UpdatedAtRaw is { } updated && updated != snippet.PublishedAtRaw;
+
+    private RenderFragment RenderComment(string id, CommentSnippet snippet) =>
+        @<div class="comment">
+            <a class="avatar" href="@snippet.AuthorProfileImageUrl?.Replace("=s48-", "=s1000-")" title="View profile picture">
+                @* YouTube's image server rate-limits by referring site, so don't send one.
+                   Broken avatars are hidden by wwwroot/js/app.js. *@
+                <img referrerpolicy="no-referrer" src="@snippet.AuthorProfileImageUrl" width="32" height="32" loading="lazy" alt=""/>
+            </a>
+            <div class="comment-body">
+                <div class="comment-header">
+                    <a class="author" href="@snippet.AuthorChannelUrl">@snippet.AuthorDisplayName</a>
+                    <a class="timestamp" href="https://youtube.com/watch?v=@VideoId&lc=@id" title="Open comment on YouTube">@snippet.PublishedAtDateTimeOffset?.LocalDateTime.ToString("g")@(IsEdited(snippet) ? " (edited)" : "")</a>
+                </div>
+                <div class="comment-text">@((MarkupString)(snippet.TextDisplay ?? ""))</div>
+                <div class="comment-footer">
+                    <span>@(snippet.LikeCount == 1 ? "1 like" : $"{snippet.LikeCount ?? 0:N0} likes")</span>
+                    <button type="button" class="button small" aria-pressed="@(openJson.ContainsKey(id) ? "true" : "false")"
+                            @onclick="() => ToggleJson(id, snippet)">JSON</button>
+                </div>
+                @if (openJson.TryGetValue(id, out var json))
+                {
+                    <div class="json-view sunken-panel">
+                        <pre>@json</pre>
+                    </div>
+                }
+            </div>
+        </div>;
+}
