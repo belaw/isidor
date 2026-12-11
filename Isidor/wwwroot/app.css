@@ -434,8 +434,11 @@ u {
     box-shadow: inset 1px 1px var(--highlight), 1px 1px var(--highlight);
 }
 
+/* Browsers leave a gap in the border for the legend but not in the white inset shadow, so the
+   legend covers it. */
 .group-box legend {
     padding: 0 2px;
+    background: var(--face);
 }
 
 /* Windows progress bars only ever show whole blocks. */
