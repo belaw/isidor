@@ -72,7 +72,11 @@ public partial class Comments : IDisposable
         }
     }
 
-    protected override void OnInitialized() => Settings.ApiKeyChanged += OnApiKeyChanged;
+    protected override void OnInitialized()
+    {
+        Settings.ApiKeyChanged += OnApiKeyChanged;
+        Settings.OutdatedWarningChanged += OnOutdatedWarningChanged;
+    }
 
     // Home and every video share this page, so it stays open while the user goes from one video to the next.
     protected override async Task OnParametersSetAsync()
@@ -234,6 +238,11 @@ public partial class Comments : IDisposable
         await LoadComments();
     }
 
+    private void HideOutdatedWarning() => Settings.ShowOutdatedWarning = false;
+
+    // Options can turn the warning back on while a video is open.
+    private void OnOutdatedWarningChanged() => InvokeAsync(StateHasChanged);
+
     private static string FormatAge(DateTimeOffset time) => (DateTimeOffset.Now.Date - time.Date).Days switch
     {
         <= 0 => "today",
@@ -289,6 +298,7 @@ public partial class Comments : IDisposable
     public void Dispose()
     {
         Settings.ApiKeyChanged -= OnApiKeyChanged;
+        Settings.OutdatedWarningChanged -= OnOutdatedWarningChanged;
         loadCancellation?.Cancel();
     }
 }

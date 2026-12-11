@@ -29,6 +29,10 @@
             <fieldset class="group-box">
                 <legend>Saved videos</legend>
                 <p>@storageText</p>
+                <label class="checkbox">
+                    <input type="checkbox" accesskey="w" @bind="showOutdatedWarning"/>
+                    <span><u>W</u>arn when comments were downloaded over 30 days ago</span>
+                </label>
             </fieldset>
         </div>
         <div class="dialog-buttons">
@@ -40,6 +44,7 @@
 
 @code {
     private string? apiKey;
+    private bool showOutdatedWarning;
     private string storageText = "Counting…";
     private ElementReference apiKeyInput;
 
@@ -48,6 +53,7 @@
     protected override async Task OnInitializedAsync()
     {
         apiKey = Settings.ApiKey;
+        showOutdatedWarning = Settings.ShowOutdatedWarning;
         var videoCount = await VideoCache.GetVideoCount();
         var usage = FormatSize(await VideoCache.GetStorageUsage());
         storageText = videoCount switch
@@ -66,6 +72,7 @@
     private async Task Save()
     {
         Settings.ApiKey = apiKey;
+        Settings.ShowOutdatedWarning = showOutdatedWarning;
         await OnClose.InvokeAsync();
     }
 

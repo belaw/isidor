@@ -106,7 +106,7 @@
                             </div>
                         </div>
                     }
-                    @if (!isBusy && Metadata is { IsOutdated: true, DownloadedAt: { } outdatedAt })
+                    @if (!isBusy && Settings.ShowOutdatedWarning && Metadata is { IsOutdated: true, DownloadedAt: { } outdatedAt })
                     {
                         <div class="message" role="status">
                             <img src="icons/warning.svg" width="32" height="32" alt=""/>
@@ -114,6 +114,8 @@
                                 <p>These comments were downloaded @FormatAge(outdatedAt), so they may be out of date.</p>
                                 <p>YouTube asks apps not to keep its data for more than 30 days. Click Download again
                                     to get the comments as they are now, without the ones that were deleted since.</p>
+                                <p><button type="button" class="button" @onclick="HideOutdatedWarning"
+                                           title="Turn this warning back on in Options">Don't show again</button></p>
                             </div>
                         </div>
                     }

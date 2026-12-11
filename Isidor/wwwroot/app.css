@@ -164,6 +164,7 @@ u {
 .button,
 .address-bar label,
 .field-row label,
+.checkbox,
 .group-box legend,
 .status-pane:not(.grow),
 .comment-footer > span,
@@ -579,6 +580,39 @@ u {
 .field-row .text-field {
     flex: 1;
     min-width: 0;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.checkbox input {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    appearance: none;
+    background: var(--window);
+    box-shadow: var(--bevel-sunken);
+}
+
+.checkbox input:checked {
+    background: var(--window) url("icons/check.svg") no-repeat 3px 3px;
+}
+
+/* Held down, the box turns gray like a pressed button. */
+.checkbox input:active {
+    background-color: var(--face);
+}
+
+.checkbox input:focus-visible {
+    outline: none;
+}
+
+.checkbox input:focus-visible + span {
+    outline: 1px dotted var(--text);
 }
 
 /* While the app downloads, Blazor reports its progress in --blazor-load-percentage. */
