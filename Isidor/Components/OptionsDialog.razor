@@ -1,6 +1,6 @@
+@using System.Globalization
 @using Isidor.Services
 @inject Settings Settings
-@inject VideoCache VideoCache
 
 <div class="dialog-layer modal">
     <form class="window dialog options-dialog" role="dialog" aria-modal="true" aria-labelledby="options-title"
@@ -86,6 +86,6 @@
             unit++;
         }
 
-        return unit == 0 ? $"{bytes:N0} bytes" : $"{size.ToString(size < 10 ? "0.##" : size < 100 ? "0.#" : "0")} {units[unit]}";
+        return unit == 0 ? $"{bytes:N0} bytes" : $"{size.ToString(size < 10 ? "0.##" : size < 100 ? "0.#" : "0", CultureInfo.CurrentCulture)} {units[unit]}";
     }
 }

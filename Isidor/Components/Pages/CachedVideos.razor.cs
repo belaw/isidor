@@ -21,31 +21,29 @@ public partial class CachedVideos : ComponentBase
     private string? errorTitle;
     private string? errorText;
 
-    [Inject] private VideoCache videoCache { get; set; } = null!;
-
     protected override async Task OnInitializedAsync()
     {
-        canExport = videoCache.CanExport;
+        canExport = VideoCache.CanExport;
         await LoadVideos();
     }
 
     private async Task LoadVideos()
     {
         statusText = "Opening…";
-        videos = await videoCache.GetVideos();
+        videos = await VideoCache.GetVideos();
         statusText = videos.Count == 1 ? "1 object" : $"{videos.Count:N0} objects";
         var outdated = videos.Count(video => video.IsOutdated);
         if (outdated > 0) statusText += $" (* {outdated:N0} downloaded over 30 days ago)";
     }
 
-    private void OpenImportPicker() => videoCache.OpenFolderPicker(ImportInputId);
+    private void OpenImportPicker() => VideoCache.OpenFolderPicker(ImportInputId);
 
     private async Task Import()
     {
         await Transfer("Importing", "Copying videos into this browser…", "Import failed",
             async () =>
             {
-                var count = await videoCache.Import(ImportInputId, ShowProgress);
+                var count = await VideoCache.Import(ImportInputId, ShowProgress);
                 await LoadVideos();
                 statusText = count switch
                 {
@@ -61,7 +59,7 @@ public partial class CachedVideos : ComponentBase
         await Transfer("Exporting", "Copying the saved videos into the folder…", "Export failed",
             async () =>
             {
-                var count = await videoCache.Export(ShowProgress);
+                var count = await VideoCache.Export(ShowProgress);
                 if (count >= 0) statusText = count == 1 ? "Exported 1 video" : $"Exported {count:N0} videos";
             });
     }

@@ -18,7 +18,7 @@ public sealed class VideoCache
     /// The saved details of a video. Videos saved before the download time was recorded get the time their
     /// comments file was written instead.
     /// </summary>
-    public async Task<SavedVideo?> GetMetadata(string videoId)
+    public static async Task<SavedVideo?> GetMetadata(string videoId)
     {
         var metadata = await Read<SavedVideo>(MetadataFile(videoId));
         if (metadata is { DownloadedAt: null }) metadata.DownloadedAt = await GetFileTime(CommentsFile(videoId));
@@ -32,30 +32,30 @@ public sealed class VideoCache
     /// Reads the saved comment threads one by one, so the page can show them while the rest are read.
     /// Each comes with the share of the file read so far, from 0 to 1.
     /// </summary>
-    public async IAsyncEnumerable<(CommentThread Thread, double Progress)> ReadComments(string videoId)
+    public static async IAsyncEnumerable<(CommentThread Thread, double Progress)> ReadComments(string videoId)
     {
         var bytes = await ReadBytes(CommentsFile(videoId));
         if (bytes == null) yield break;
 
         using var stream = new MemoryStream(bytes);
-        using var reader = new JsonTextReader(new StreamReader(stream));
-        if (!reader.Read() || reader.TokenType != JsonToken.StartArray) yield break;
+        await using var reader = new JsonTextReader(new StreamReader(stream));
+        if (!await reader.ReadAsync() || reader.TokenType != JsonToken.StartArray) yield break;
 
-        while (reader.Read() && reader.TokenType == JsonToken.StartObject)
+        while (await reader.ReadAsync() && reader.TokenType == JsonToken.StartObject)
         {
             var thread = ItemSerializer.Deserialize<CommentThread>(reader)!;
             yield return (thread, stream.Position / (double)bytes.Length);
         }
     }
 
-    public Task<bool> HasComments(string videoId) => BrowserStorage.FileExists(CommentsFile(videoId));
+    public static Task<bool> HasComments(string videoId) => BrowserStorage.FileExists(CommentsFile(videoId));
 
     public Task SaveMetadata(SavedVideo metadata) => Write(MetadataFile(metadata.Id), metadata);
 
     public Task SaveComments(string videoId, List<CommentThread> comments) => Write(CommentsFile(videoId), comments);
 
     /// <summary>The videos whose comments are saved. Videos saved without details only have their ID.</summary>
-    public async Task<List<SavedVideo>> GetVideos()
+    public static async Task<List<SavedVideo>> GetVideos()
     {
         var names = (await BrowserStorage.ListFiles()).Split('\n', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
         var videos = new List<SavedVideo>();
@@ -73,27 +73,27 @@ public sealed class VideoCache
         return videos;
     }
 
-    public async Task<int> GetVideoCount() =>
+    public static async Task<int> GetVideoCount() =>
         (await BrowserStorage.ListFiles()).Split('\n').Count(name => name.EndsWith("~comments.json"));
 
-    public async Task<long> GetStorageUsage() => (long)await BrowserStorage.GetStorageUsage();
+    public static async Task<long> GetStorageUsage() => (long)await BrowserStorage.GetStorageUsage();
 
-    public bool CanExport => BrowserStorage.CanExport();
+    public static bool CanExport => BrowserStorage.CanExport();
 
     /// <summary>
     /// Copies all saved videos to a folder the user picks. Returns the number of videos, or -1 if the user
     /// closed the folder picker. <paramref name="onProgress"/> gets the files copied so far and the total.
     /// </summary>
-    public Task<int> Export(Action<int, int> onProgress) => BrowserStorage.ExportFiles(onProgress);
+    public static Task<int> Export(Action<int, int> onProgress) => BrowserStorage.ExportFiles(onProgress);
 
     /// <summary>Opens the folder picker of the folder input with the given ID, for <see cref="Import"/>.</summary>
-    public void OpenFolderPicker(string inputId) => BrowserStorage.OpenFolderPicker(inputId);
+    public static void OpenFolderPicker(string inputId) => BrowserStorage.OpenFolderPicker(inputId);
 
     /// <summary>
     /// Copies the videos in the folder chosen in the folder input with the given ID, replacing saved ones.
     /// Returns the number of videos. <paramref name="onProgress"/> gets the files copied so far and the total.
     /// </summary>
-    public Task<int> Import(string inputId, Action<int, int> onProgress) => BrowserStorage.ImportFiles(inputId, onProgress);
+    public static Task<int> Import(string inputId, Action<int, int> onProgress) => BrowserStorage.ImportFiles(inputId, onProgress);
 
     private static string MetadataFile(string videoId) => $"{videoId}~metadata.json";
 
@@ -127,7 +127,7 @@ public sealed class VideoCache
     {
         // Serializer.Serialize(value, stream) closes the stream, so write through a writer that leaves it open.
         using var stream = new MemoryStream();
-        using (var writer = new JsonTextWriter(new StreamWriter(stream, leaveOpen: true)))
+        await using (var writer = new JsonTextWriter(new StreamWriter(stream, leaveOpen: true)))
         {
             ItemSerializer.Serialize(writer, value);
         }

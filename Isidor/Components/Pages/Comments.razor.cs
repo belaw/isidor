@@ -22,40 +22,40 @@ public partial class Comments : IDisposable
     private CancellationTokenSource? loadCancellation;
     private readonly Stopwatch progressTimer = new();
 
-    [Inject] private YouTubeClient youTubeClient { get; set; } = null!;
-    [Inject] private VideoCache videoCache { get; set; } = null!;
-    [Inject] private Settings settings { get; set; } = null!;
-    [Inject] private NavigationManager navigationManager { get; set; } = null!;
+    [Inject] private YouTubeClient YouTubeClient { get; set; } = null!;
+    [Inject] private VideoCache VideoCache { get; set; } = null!;
+    [Inject] private Settings Settings { get; set; } = null!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
 
-    [Parameter] public string? id { get; set; }
+    [Parameter] public string? Id { get; set; }
 
-    private List<CommentThread> youTubeComments { get; set; } = [];
+    private List<CommentThread> YouTubeComments { get; set; } = [];
 
-    private SavedVideo metadata { get; set; } = new();
+    private SavedVideo Metadata { get; set; } = new();
 
-    private int totalResults => youTubeComments.Sum(thread => 1 + (thread.Replies?.Comments?.Count ?? 0));
+    private int TotalResults => YouTubeComments.Sum(thread => 1 + (thread.Replies?.Comments?.Count ?? 0));
 
-    private string windowTitle => metadata.Snippet?.Title is { } title ? $"{title} - Isidor" : "Isidor";
+    private string WindowTitle => Metadata.Snippet?.Title is { } title ? $"{title} - Isidor" : "Isidor";
 
     // YouTube's comment count includes comments the API doesn't return, so the download can
     // finish short of 100%; never show more than that either.
-    private ulong? expectedComments => metadata.Statistics?.CommentCount is > 0 and var count ? count : null;
+    private ulong? ExpectedComments => Metadata.Statistics?.CommentCount is > 0 and var count ? count : null;
 
     // Set while opening saved comments: the share of the file read so far.
     private double? openProgress;
 
-    private double? progress => openProgress ??
-                                (expectedComments is { } expected ? Math.Clamp(totalResults / (double)expected, 0, 1) : null);
+    private double? Progress => openProgress ??
+                                (ExpectedComments is { } expected ? Math.Clamp(TotalResults / (double)expected, 0, 1) : null);
 
-    private string progressText => openProgress == null && expectedComments is { } expected
-        ? $"{totalResults:N0} of about {expected:N0} comments"
-        : $"{totalResults:N0} comments";
+    private string ProgressText => openProgress == null && ExpectedComments is { } expected
+        ? $"{TotalResults:N0} of about {expected:N0} comments"
+        : $"{TotalResults:N0} comments";
 
-    private string timeRemainingText
+    private string TimeRemainingText
     {
         get
         {
-            if (progress is not { } done || !progressTimer.IsRunning) return "";
+            if (Progress is not { } done || !progressTimer.IsRunning) return "";
             var elapsed = progressTimer.Elapsed;
             if (elapsed < TimeSpan.FromSeconds(3) || done <= 0) return "Estimating time remaining…";
             if (done >= 1) return "Almost done…";
@@ -72,14 +72,14 @@ public partial class Comments : IDisposable
         }
     }
 
-    protected override void OnInitialized() => settings.ApiKeyChanged += OnApiKeyChanged;
+    protected override void OnInitialized() => Settings.ApiKeyChanged += OnApiKeyChanged;
 
     // Home and every video share this page, so it stays open while the user goes from one video to the next.
     protected override async Task OnParametersSetAsync()
     {
-        if (id == loadedId) return;
-        loadedId = id;
-        enteredId = string.IsNullOrWhiteSpace(id) ? "" : $"https://www.youtube.com/watch?v={id}";
+        if (Id == loadedId) return;
+        loadedId = Id;
+        enteredId = string.IsNullOrWhiteSpace(Id) ? "" : $"https://www.youtube.com/watch?v={Id}";
         await LoadComments();
     }
 
@@ -89,8 +89,8 @@ public partial class Comments : IDisposable
         loadCancellation = new CancellationTokenSource();
         var cancellationToken = loadCancellation.Token;
 
-        youTubeComments = [];
-        metadata = new SavedVideo();
+        YouTubeComments = [];
+        Metadata = new SavedVideo();
         errorMessage = null;
         needsApiKey = false;
         apiKeyRejected = false;
@@ -98,9 +98,9 @@ public partial class Comments : IDisposable
         openProgress = null;
         progressTimer.Reset();
         statusText = "Ready";
-        if (string.IsNullOrWhiteSpace(id)) return;
+        if (string.IsNullOrWhiteSpace(Id)) return;
 
-        var videoId = id;
+        var videoId = Id;
         var downloadAgain = downloadAgainRequested;
         downloadAgainRequested = false;
         var renderTimer = new Stopwatch();
@@ -108,25 +108,25 @@ public partial class Comments : IDisposable
         {
             isBusy = true;
 
-            var savedMetadata = downloadAgain ? null : await videoCache.GetMetadata(videoId);
+            var savedMetadata = downloadAgain ? null : await VideoCache.GetMetadata(videoId);
             cancellationToken.ThrowIfCancellationRequested();
             if (savedMetadata != null)
             {
-                metadata = savedMetadata;
+                Metadata = savedMetadata;
             }
-            else if (settings.HasApiKey)
+            else if (Settings.HasApiKey)
             {
                 await ShowStatus("Getting video details…");
-                var downloadedMetadata = await youTubeClient.GetMetadata(videoId, cancellationToken);
+                var downloadedMetadata = await YouTubeClient.GetMetadata(videoId, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (downloadedMetadata != null)
                 {
-                    metadata = VideoCache.ToSavedVideo(downloadedMetadata);
-                    await videoCache.SaveMetadata(metadata);
+                    Metadata = VideoCache.ToSavedVideo(downloadedMetadata);
+                    await VideoCache.SaveMetadata(Metadata);
                 }
             }
 
-            var hasSavedComments = !downloadAgain && await videoCache.HasComments(videoId);
+            var hasSavedComments = !downloadAgain && await VideoCache.HasComments(videoId);
             cancellationToken.ThrowIfCancellationRequested();
             if (hasSavedComments)
             {
@@ -137,9 +137,9 @@ public partial class Comments : IDisposable
                 cancellationToken.ThrowIfCancellationRequested();
 
                 var savedComments = new List<CommentThread>();
-                youTubeComments = savedComments;
+                YouTubeComments = savedComments;
                 renderTimer.Restart();
-                await foreach (var (thread, fileProgress) in videoCache.ReadComments(videoId))
+                await foreach (var (thread, fileProgress) in VideoCache.ReadComments(videoId))
                 {
                     savedComments.Add(thread);
                     if (renderTimer.Elapsed < RenderInterval) continue;
@@ -155,14 +155,14 @@ public partial class Comments : IDisposable
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            if (!settings.HasApiKey)
+            if (!Settings.HasApiKey)
             {
                 needsApiKey = true;
                 statusText = "API key needed";
                 return;
             }
 
-            if (metadata.Id == null)
+            if (Metadata.Id == null)
             {
                 errorMessage = $"There's no YouTube video with the ID \"{videoId}\". Check the URL and try again.";
                 statusText = "Video not found";
@@ -174,8 +174,8 @@ public partial class Comments : IDisposable
             renderTimer.Restart();
 
             var downloadedComments = new List<CommentThread>();
-            youTubeComments = downloadedComments;
-            await foreach (var comment in youTubeClient.GetComments(videoId, cancellationToken))
+            YouTubeComments = downloadedComments;
+            await foreach (var comment in YouTubeClient.GetComments(videoId, cancellationToken))
             {
                 downloadedComments.Add(comment);
                 if (renderTimer.Elapsed < RenderInterval) continue;
@@ -183,9 +183,9 @@ public partial class Comments : IDisposable
                 renderTimer.Restart();
             }
 
-            await videoCache.SaveComments(videoId, downloadedComments);
-            metadata.DownloadedAt = DateTimeOffset.Now;
-            await videoCache.SaveMetadata(metadata);
+            await VideoCache.SaveComments(videoId, downloadedComments);
+            Metadata.DownloadedAt = DateTimeOffset.Now;
+            await VideoCache.SaveMetadata(Metadata);
             cancellationToken.ThrowIfCancellationRequested();
             statusText = "Done";
         }
@@ -224,9 +224,9 @@ public partial class Comments : IDisposable
     // Replaces the saved comments with new ones from YouTube.
     private async Task DownloadAgain()
     {
-        if (!settings.HasApiKey)
+        if (!Settings.HasApiKey)
         {
-            settings.ShowOptions();
+            Settings.ShowOptions();
             return;
         }
 
@@ -251,7 +251,7 @@ public partial class Comments : IDisposable
 
     private async void OnApiKeyChanged()
     {
-        if (!(needsApiKey || apiKeyRejected) || !settings.HasApiKey) return;
+        if (!(needsApiKey || apiKeyRejected) || !Settings.HasApiKey) return;
         try
         {
             await InvokeAsync(async () =>
@@ -282,13 +282,13 @@ public partial class Comments : IDisposable
         if (string.IsNullOrWhiteSpace(youTubeId)) return;
 
         // Entering the open video again retries it, e.g. after a failed download.
-        if (youTubeId == id && !isBusy) loadedId = null;
-        navigationManager.NavigateTo($"comments/{youTubeId}");
+        if (youTubeId == Id && !isBusy) loadedId = null;
+        NavigationManager.NavigateTo($"comments/{youTubeId}");
     }
 
     public void Dispose()
     {
-        settings.ApiKeyChanged -= OnApiKeyChanged;
+        Settings.ApiKeyChanged -= OnApiKeyChanged;
         loadCancellation?.Cancel();
     }
 }

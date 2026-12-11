@@ -66,9 +66,9 @@
                                 </td>
                                 <td title="@video.Snippet.ChannelTitle">@video.Snippet.ChannelTitle</td>
                                 <td class="number">@video.Statistics?.CommentCount?.ToString("N0")</td>
-                                <td>@video.Snippet.PublishedAtDateTimeOffset?.LocalDateTime.ToString("d")</td>
+                                <td>@video.Snippet.PublishedAtDateTimeOffset?.LocalDateTime.ToString("d", CultureInfo.CurrentCulture)</td>
                                 <td title="@(video.IsOutdated ? "Over 30 days ago. Open the video and click Download again to update it." : null)">
-                                    @video.DownloadedAt?.LocalDateTime.ToString("d")@(video.IsOutdated ? " *" : "")
+                                    @video.DownloadedAt?.LocalDateTime.ToString("d", CultureInfo.CurrentCulture)@(video.IsOutdated ? " *" : "")
                                 </td>
                             </tr>
                         }

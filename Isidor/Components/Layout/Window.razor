@@ -1,6 +1,6 @@
 @* The application window: title bar, toolbar, page content and status bar. *@
-@inject IJSRuntime JS
-@inject Isidor.Services.Settings Settings
+@inject IJSRuntime Js
+@inject Services.Settings Settings
 
 <div class="window main-window">
     <div class="title-bar">
@@ -16,10 +16,10 @@
     <div class="rebar">
         <nav class="band" aria-label="Toolbar">
             <span class="gripper"></span>
-            <button type="button" class="tool-button" @onclick='async () => await JS.InvokeVoidAsync("history.back")' title="Back">
+            <button type="button" class="tool-button" @onclick='async () => await Js.InvokeVoidAsync("history.back")' title="Back">
                 <img src="icons/back.svg" width="16" height="16" alt=""/>Back
             </button>
-            <button type="button" class="tool-button" @onclick='async () => await JS.InvokeVoidAsync("history.forward")' title="Forward">
+            <button type="button" class="tool-button" @onclick='async () => await Js.InvokeVoidAsync("history.forward")' title="Forward">
                 <img src="icons/forward.svg" width="16" height="16" alt=""/>Forward
             </button>
             <span class="tool-separator"></span>
