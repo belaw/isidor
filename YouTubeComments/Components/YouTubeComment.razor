@@ -13,7 +13,8 @@
     <div class="row">
         <div class="col">
             <a href="@commentSnippet.AuthorProfileImageUrl?.Replace("=s48-", "=s1000-")"><img alt="Profile Image"
-                                                                 src="@commentSnippet.AuthorProfileImageUrl"/></a>
+                                                                 src="@commentSnippet.AuthorProfileImageUrl"
+                                                                 width="48" height="48" loading="lazy"/></a>
             <a href="@commentSnippet.AuthorChannelUrl">@commentSnippet.AuthorDisplayName</a>:
         </div>
         <div class="col text-end">
