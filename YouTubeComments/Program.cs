@@ -1,3 +1,5 @@
+using Google.Apis.Services;
+using Google.Apis.YouTube.v3;
 using YouTubeComments.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,9 +8,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddHttpClient();
+builder.Services.AddSingleton(_ => new YouTubeService(new BaseClientService.Initializer
+{
+    ApiKey = builder.Configuration["YouTube:ApiKey"],
+    ApplicationName = "YouTubeComments"
+}));
 
 var app = builder.Build();
+
+if (string.IsNullOrWhiteSpace(app.Configuration["YouTube:ApiKey"]))
+{
+    app.Logger.LogWarning("No YouTube API key configured, only cached videos can be viewed. " +
+                          "Set \"YouTube:ApiKey\" via user-secrets or the YouTube__ApiKey environment variable.");
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

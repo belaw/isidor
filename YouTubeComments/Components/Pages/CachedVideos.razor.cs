@@ -1,4 +1,4 @@
-using System.Text.Json;
+using Google.Apis.Json;
 using Google.Apis.YouTube.v3.Data;
 using Microsoft.AspNetCore.Components;
 
@@ -26,7 +26,7 @@ public partial class CachedVideos : ComponentBase
                 {
                     using var metadataReadStream =
                         File.OpenRead(fileGroup.Single(path => path.EndsWith("~metadata.json")));
-                    yield return JsonSerializer.Deserialize<Video>(metadataReadStream) ??
+                    yield return NewtonsoftJsonSerializer.Instance.Deserialize<Video>(metadataReadStream) ??
                                  throw new Exception($"Couldn't deserialize contents of file {fileGroup}");
                 }
             }

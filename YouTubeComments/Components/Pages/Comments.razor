@@ -42,23 +42,23 @@
 
         foreach (var commentThread in youTubeComments)
         {
-            <YouTubeComment id="@commentThread.id" videoId="@id"
-                            commentSnippet="commentThread.snippet.topLevelComment.snippet"/>
-            if (commentThread.replies is null)
+            <YouTubeComment id="@commentThread.Id" videoId="@id"
+                            commentSnippet="commentThread.Snippet.TopLevelComment.Snippet"/>
+            if (commentThread.Replies?.Comments is null)
             {
                 continue;
             }
 
             <div class="border p-2 m-1">
-                <a data-bs-toggle="collapse" href="#collapse@(commentThread.id)" aria-expanded="false"
-                   aria-controls="collapse@(commentThread.id)">
-                    @commentThread.snippet.totalReplyCount @(commentThread.snippet.totalReplyCount == 1 ? "Reply" : "Replies")
+                <a data-bs-toggle="collapse" href="#collapse@(commentThread.Id)" aria-expanded="false"
+                   aria-controls="collapse@(commentThread.Id)">
+                    @commentThread.Snippet.TotalReplyCount @(commentThread.Snippet.TotalReplyCount == 1 ? "Reply" : "Replies")
                 </a>
-                <div class="collapse show" id="collapse@(commentThread.id)">
-                    @foreach (var reply in commentThread.replies.comments)
+                <div class="collapse show" id="collapse@(commentThread.Id)">
+                    @foreach (var reply in commentThread.Replies.Comments)
                     {
-                        <YouTubeComment id="@reply.id" videoId="@commentThread.snippet.videoId"
-                                        commentSnippet="reply.snippet"/>
+                        <YouTubeComment id="@reply.Id" videoId="@commentThread.Snippet.VideoId"
+                                        commentSnippet="reply.Snippet"/>
                     }
                 </div>
             </div>
