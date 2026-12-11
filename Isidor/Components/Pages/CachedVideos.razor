@@ -8,12 +8,12 @@
         <div class="band" role="toolbar" aria-label="Saved videos">
             <span class="gripper"></span>
             <button type="button" class="tool-button" @onclick="OpenImportPicker" disabled="@(transferTitle != null)"
-                    title="Copy the videos in an exported folder into this browser">
+                    title="Copy the videos in an exported ZIP file into this browser">
                 <img src="icons/import.svg" width="16" height="16" alt=""/>Import…
             </button>
-            <input id="@ImportInputId" type="file" webkitdirectory hidden @onchange="Import"/>
-            <button type="button" class="tool-button" @onclick="Export" disabled="@(!canExport || transferTitle != null)"
-                    title="@(canExport ? "Copy all saved videos into a folder, as a backup or to move them to another browser" : "This browser can't save folders. Use Chrome or Edge to export.")">
+            <input id="@ImportInputId" type="file" accept=".zip,.json" multiple hidden @onchange="Import"/>
+            <button type="button" class="tool-button" @onclick="Export" disabled="@(videos is not { Count: > 0 } || transferTitle != null)"
+                    title="Download all saved videos as a ZIP file, as a backup or to move them to another browser">
                 <img src="icons/export.svg" width="16" height="16" alt=""/>Export…
             </button>
         </div>

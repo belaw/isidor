@@ -6,13 +6,12 @@ namespace Isidor.Components.Pages;
 
 public partial class CachedVideos : ComponentBase
 {
-    private const string ImportInputId = "import-folder";
+    private const string ImportInputId = "import-files";
 
     private List<SavedVideo>? videos;
-    private bool canExport;
     private string statusText = "";
 
-    // The copy in progress, shown in a dialog once the folder is chosen.
+    // The copy in progress, shown in a dialog once the files are chosen.
     private string? transferTitle;
     private string? transferText;
     private int transferDone;
@@ -23,7 +22,6 @@ public partial class CachedVideos : ComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        canExport = VideoCache.CanExport;
         await LoadVideos();
     }
 
@@ -36,7 +34,7 @@ public partial class CachedVideos : ComponentBase
         if (outdated > 0) statusText += $" (* {outdated:N0} downloaded over 30 days ago)";
     }
 
-    private void OpenImportPicker() => VideoCache.OpenFolderPicker(ImportInputId);
+    private void OpenImportPicker() => VideoCache.OpenFilePicker(ImportInputId);
 
     private async Task Import()
     {
@@ -47,7 +45,7 @@ public partial class CachedVideos : ComponentBase
                 await LoadVideos();
                 statusText = count switch
                 {
-                    0 => "The folder has no exported videos",
+                    0 => "No exported videos were found",
                     1 => "Imported 1 video",
                     _ => $"Imported {count:N0} videos"
                 };
@@ -56,11 +54,11 @@ public partial class CachedVideos : ComponentBase
 
     private async Task Export()
     {
-        await Transfer("Exporting", "Copying the saved videos into the folder…", "Export failed",
+        await Transfer("Exporting", "Packing the saved videos into a ZIP file…", "Export failed",
             async () =>
             {
                 var count = await VideoCache.Export(ShowProgress);
-                if (count >= 0) statusText = count == 1 ? "Exported 1 video" : $"Exported {count:N0} videos";
+                statusText = count == 1 ? "Exported 1 video" : $"Exported {count:N0} videos";
             });
     }
 

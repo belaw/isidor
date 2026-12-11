@@ -78,19 +78,18 @@ public sealed class VideoCache
 
     public static async Task<long> GetStorageUsage() => (long)await BrowserStorage.GetStorageUsage();
 
-    public static bool CanExport => BrowserStorage.CanExport();
-
     /// <summary>
-    /// Copies all saved videos to a folder the user picks. Returns the number of videos, or -1 if the user
-    /// closed the folder picker. <paramref name="onProgress"/> gets the files copied so far and the total.
+    /// Downloads all saved videos as one ZIP archive. Returns the number of videos.
+    /// <paramref name="onProgress"/> gets the files packed so far and the total.
     /// </summary>
     public static Task<int> Export(Action<int, int> onProgress) => BrowserStorage.ExportFiles(onProgress);
 
-    /// <summary>Opens the folder picker of the folder input with the given ID, for <see cref="Import"/>.</summary>
-    public static void OpenFolderPicker(string inputId) => BrowserStorage.OpenFolderPicker(inputId);
+    /// <summary>Opens the file picker of the file input with the given ID, for <see cref="Import"/>.</summary>
+    public static void OpenFilePicker(string inputId) => BrowserStorage.OpenFilePicker(inputId);
 
     /// <summary>
-    /// Copies the videos in the folder chosen in the folder input with the given ID, replacing saved ones.
+    /// Copies the videos in the exports chosen in the file input with the given ID, replacing saved ones.
+    /// Exports are ZIP archives, or the files of one that was unzipped.
     /// Returns the number of videos. <paramref name="onProgress"/> gets the files copied so far and the total.
     /// </summary>
     public static Task<int> Import(string inputId, Action<int, int> onProgress) => BrowserStorage.ImportFiles(inputId, onProgress);

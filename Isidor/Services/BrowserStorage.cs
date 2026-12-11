@@ -47,15 +47,12 @@ internal static partial class BrowserStorage
     [JSImport("setSetting", Module)]
     public static partial void SetSetting(string key, string? value);
 
-    [JSImport("canExport", Module)]
-    public static partial bool CanExport();
-
     [JSImport("exportFiles", Module)]
     public static partial Task<int> ExportFiles(
         [JSMarshalAs<JSType.Function<JSType.Number, JSType.Number>>] Action<int, int> onProgress);
 
-    [JSImport("openFolderPicker", Module)]
-    public static partial void OpenFolderPicker(string inputId);
+    [JSImport("openFilePicker", Module)]
+    public static partial void OpenFilePicker(string inputId);
 
     [JSImport("importFiles", Module)]
     public static partial Task<int> ImportFiles(string inputId,
