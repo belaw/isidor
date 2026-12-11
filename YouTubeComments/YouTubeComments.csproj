@@ -4,13 +4,11 @@
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
-      <UserSecretsId>17146d93-7e12-46a7-b966-cf95a15c1f6d</UserSecretsId>
-  </PropertyGroup>
+        <UserSecretsId>17146d93-7e12-46a7-b966-cf95a15c1f6d</UserSecretsId>
+    </PropertyGroup>
 
     <ItemGroup>
-        <Folder Include="wwwroot\lib\" />
         <PackageReference Include="Google.Apis.YouTube.v3" Version="1.79.0.4355" />
-        <PackageReference Include="Microsoft.Web.LibraryManager.Build" Version="3.0.114" />
     </ItemGroup>
 
 </Project>

@@ -1,22 +1,39 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="color-scheme" content="light"/>
     <base href="/"/>
-    <link rel="stylesheet" href="@Assets["lib/bootstrap/css/bootstrap.min.css"]"/>
+    <script>
+        // Draw every CSS pixel as a whole number of screen pixels so bevels and pixel art stay crisp:
+        // 2x2 on 150-249% displays, 1x1 on standard ones. Re-applied when the window moves to a screen
+        // with another scale or the browser zoom changes.
+        function applyPixelScale() {
+            const ratio = window.devicePixelRatio || 1;
+            document.documentElement.style.zoom = String(Math.max(1, Math.round(ratio)) / ratio);
+        }
+
+        (function watchPixelRatio() {
+            applyPixelScale();
+            matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+                .addEventListener("change", watchPixelRatio, { once: true });
+        })();
+    </script>
     <link rel="stylesheet" href="@Assets["app.css"]"/>
-    <link rel="stylesheet" href="@Assets["YouTubeComments.styles.css"]"/>
     <ImportMap/>
-    <link rel="icon" type="image/png" href="favicon.png"/>
+    <link rel="icon" type="image/svg+xml" href="icons/app.svg"/>
     <HeadOutlet/>
 </head>
 
 <body>
 <Routes/>
 <script src="_framework/blazor.web.js"></script>
-<script src="@Assets["lib/bootstrap/js/bootstrap.bundle.min.js"]"></script>
+<script>
+    // Enhanced navigation updates the page in place; make sure the scale survives it.
+    Blazor.addEventListener("enhancedload", applyPixelScale);
+</script>
 </body>
 
 </html>

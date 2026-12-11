@@ -1,0 +1,49 @@
+@* The application window: title bar, toolbar, page content and status bar. *@
+
+<div class="window main-window">
+    <div class="title-bar">
+        <img class="title-bar-icon" src="icons/app.svg" width="16" height="16" alt=""/>
+        <span class="title-bar-text">@Title</span>
+        <div class="title-bar-controls" aria-hidden="true">
+            <span class="title-bar-button minimize"></span>
+            <span class="title-bar-button maximize"></span>
+            <span class="title-bar-button close"></span>
+        </div>
+    </div>
+
+    <div class="rebar">
+        <nav class="band" aria-label="Toolbar">
+            <span class="gripper"></span>
+            <button type="button" class="tool-button" onclick="history.back()" title="Back">
+                <img src="icons/back.svg" width="16" height="16" alt=""/>Back
+            </button>
+            <button type="button" class="tool-button" onclick="history.forward()" title="Forward">
+                <img src="icons/forward.svg" width="16" height="16" alt=""/>Forward
+            </button>
+            <span class="tool-separator"></span>
+            <NavLink class="tool-button" href="" Match="NavLinkMatch.All" title="Home">
+                <img src="icons/home.svg" width="16" height="16" alt=""/>Home
+            </NavLink>
+            <NavLink class="tool-button" href="cached" title="Cached videos">
+                <img src="icons/folder.svg" width="16" height="16" alt=""/>Cached
+            </NavLink>
+        </nav>
+        @AddressBar
+    </div>
+
+    <div class="window-body">
+        @ChildContent
+    </div>
+
+    <div class="status-bar">
+        @StatusBar
+        <span class="size-grip"></span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required string Title { get; set; }
+    [Parameter] public RenderFragment? AddressBar { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? StatusBar { get; set; }
+}

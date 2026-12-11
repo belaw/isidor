@@ -13,9 +13,6 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 
-# Client-side libraries (restored by LibMan on build)
-/YouTubeComments/wwwroot/lib/
-
 # Downloaded comment cache
 /YouTubeComments/.cache/
 

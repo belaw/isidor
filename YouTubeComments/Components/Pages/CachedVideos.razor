@@ -1,12 +1,60 @@
 @page "/cached"
 
-<div class="container">
-    <h1>Cached Videos</h1>
+<PageTitle>Cached - YouTube Comments</PageTitle>
 
-    <ul>
-        @foreach (var video in videos)
-        {
-            <li><a href="/comments/@video.Id">@video.Snippet.ChannelTitle - @video.Snippet.Title</a></li>
-        }
-    </ul>
-</div>
+<Window Title="Cached - YouTube Comments">
+    <ChildContent>
+        <div class="sunken-panel main-panel">
+            <div class="scroll">
+                @if (videos.Count == 0)
+                {
+                    <div class="message">
+                        <img src="icons/folder.svg" width="32" height="32" alt="" style="image-rendering: pixelated"/>
+                        <div>
+                            <p>No videos have been downloaded yet.</p>
+                            <p>Go <a href="">Home</a> and enter a YouTube video URL to download its comments.</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <table class="list-view">
+                        <colgroup>
+                            <col/>
+                            <col style="width: 180px"/>
+                            <col style="width: 90px"/>
+                            <col style="width: 90px"/>
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th scope="col">Title</th>
+                            <th scope="col">Channel</th>
+                            <th scope="col" class="number">Comments</th>
+                            <th scope="col">Published</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var video in videos)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="name">
+                                        <img src="icons/video.svg" width="16" height="16" alt=""/>
+                                        <a href="/comments/@video.Id" title="@video.Snippet.Title">@video.Snippet.Title</a>
+                                    </span>
+                                </td>
+                                <td title="@video.Snippet.ChannelTitle">@video.Snippet.ChannelTitle</td>
+                                <td class="number">@video.Statistics?.CommentCount?.ToString("N0")</td>
+                                <td>@video.Snippet.PublishedAtDateTimeOffset?.LocalDateTime.ToString("d")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </ChildContent>
+    <StatusBar>
+        <span class="status-pane grow">@(videos.Count == 1 ? "1 object" : $"{videos.Count:N0} objects")</span>
+    </StatusBar>
+</Window>

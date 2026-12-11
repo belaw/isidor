@@ -1,60 +1,843 @@
+/*
+ * Classic Windows (95 / 98 / 2000) look, "Windows Standard" color scheme.
+ * Every 3D edge is drawn from the same five system colors, like the real thing.
+ */
+
+:root {
+    --face: #c0c0c0;          /* ButtonFace */
+    --light: #dfdfdf;         /* ButtonLight */
+    --highlight: #ffffff;     /* ButtonHighlight */
+    --shadow: #808080;        /* ButtonShadow */
+    --dark-shadow: #000000;   /* ButtonDkShadow */
+    --window: #ffffff;        /* Window */
+    --text: #000000;          /* WindowText */
+    --gray-text: #808080;     /* GrayText */
+    --selection: #000080;     /* Highlight */
+    --selection-text: #ffffff;
+    --caption-start: #000080; /* ActiveCaption */
+    --caption-end: #1084d0;   /* GradientActiveCaption */
+    --caption-text: #ffffff;
+    --desktop: #008080;
+    --link: #0000ff;
+    --link-visited: #800080;
+
+    --font-ui: "Microsoft Sans Serif", "MS Sans Serif", Tahoma, Geneva, sans-serif;
+    --font-content: Arial, Helvetica, sans-serif;
+    --font-mono: "Lucida Console", "Courier New", monospace;
+
+    /* Outer edge first, then inner edge. */
+    --bevel-raised: inset -1px -1px var(--dark-shadow), inset 1px 1px var(--highlight),
+                    inset -2px -2px var(--shadow), inset 2px 2px var(--light);
+    --bevel-window: inset -1px -1px var(--dark-shadow), inset 1px 1px var(--light),
+                    inset -2px -2px var(--shadow), inset 2px 2px var(--highlight);
+    --bevel-sunken: inset -1px -1px var(--highlight), inset 1px 1px var(--shadow),
+                    inset -2px -2px var(--light), inset 2px 2px var(--dark-shadow);
+    --bevel-thin-raised: inset -1px -1px var(--shadow), inset 1px 1px var(--highlight);
+    --bevel-thin-sunken: inset -1px -1px var(--highlight), inset 1px 1px var(--shadow);
+    --bevel-default: inset 0 0 0 1px var(--dark-shadow), inset -2px -2px var(--dark-shadow),
+                     inset 2px 2px var(--highlight), inset -3px -3px var(--shadow), inset 3px 3px var(--light);
+    --bevel-pushed: inset 0 0 0 1px var(--dark-shadow), inset 0 0 0 2px var(--shadow);
+
+    /* 50% dither, used by latched toolbar buttons and scroll bar tracks. A pixel-art tile
+       rather than a gradient, so it stays crisp at 2x. */
+    --dither: url("icons/dither.svg") 0 0 / 2px 2px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    height: 100%;
+    margin: 0;
 }
 
-a, .btn-link {
-    color: #006bb7;
+body {
+    background: var(--desktop);
+    color: var(--text);
+    /* Line heights are whole pixels so everything below a line of text stays on the pixel grid. */
+    font: 11px/13px var(--font-ui);
+    -webkit-text-size-adjust: 100%;
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+::selection {
+    background: var(--selection);
+    color: var(--selection-text);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+a {
+    color: var(--link);
 }
 
-.content {
-    padding-top: 1.1rem;
+a:visited {
+    color: var(--link-visited);
 }
 
-h1:focus {
+a:focus-visible,
+summary:focus-visible {
+    outline: 1px dotted var(--text);
+    outline-offset: 0;
+}
+
+img {
+    display: block;
+}
+
+u {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ Scroll bars */
+
+::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--dither);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--face);
+    box-shadow: var(--bevel-raised);
+}
+
+::-webkit-scrollbar-corner {
+    background: var(--face);
+}
+
+::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background: var(--face) no-repeat 0 0;
+    box-shadow: var(--bevel-raised);
+}
+
+::-webkit-scrollbar-button:single-button:active {
+    background-position: 1px 1px;
+    box-shadow: inset 0 0 0 1px var(--shadow);
+}
+
+::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("icons/scroll-up.svg"); }
+::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("icons/scroll-down.svg"); }
+::-webkit-scrollbar-button:single-button:horizontal:decrement { background-image: url("icons/scroll-left.svg"); }
+::-webkit-scrollbar-button:single-button:horizontal:increment { background-image: url("icons/scroll-right.svg"); }
+
+/* Browsers without ::-webkit-scrollbar (Firefox) get the closest standard approximation. */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-color: var(--face) var(--light);
+    }
+}
+
+/* ------------------------------------------------------------------ Desktop and windows */
+
+.desktop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+}
+
+.window {
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+    background: var(--face);
+    box-shadow: var(--bevel-window);
+}
+
+/* Whole pixels only, so nothing inside the window lands between screen pixels at 2x. */
+.main-window {
+    width: round(down, 100%, 1px);
+    max-width: 1100px;
+    height: round(down, 100%, 1px);
+}
+
+/* Boxes that shrink to fit their text are rarely a whole number of pixels wide; round them up
+   so everything after them stays on the pixel grid. Browsers without calc-size() ignore this. */
+.tool-button,
+.button,
+.address-bar label,
+.group-box legend,
+.status-pane:not(.grow),
+.comment-footer > span,
+.replies > summary {
+    width: calc-size(fit-content, round(up, size, 1px));
+}
+
+@media (max-width: 640px) {
+    .desktop {
+        padding: 0;
+    }
+}
+
+.title-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    height: 18px;
+    padding: 0 2px 0 2px;
+    background: linear-gradient(90deg, var(--caption-start), var(--caption-end));
+    color: var(--caption-text);
+    font-weight: bold;
+}
+
+.title-bar-icon {
+    flex: none;
+}
+
+.title-bar-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.title-bar-controls {
+    display: flex;
+    flex: none;
+}
+
+.title-bar-button {
+    display: block;
+    width: 16px;
+    height: 14px;
+    padding: 0;
+    border: 0;
+    background: var(--face) no-repeat 0 0;
+    box-shadow: var(--bevel-raised);
+}
+
+.title-bar-button:active {
+    background-position: 1px 1px;
+    box-shadow: var(--bevel-sunken);
+}
+
+.title-bar-button.minimize { background-image: url("icons/title-minimize.svg"); }
+.title-bar-button.maximize { background-image: url("icons/title-maximize.svg"); }
+.title-bar-button.close { background-image: url("icons/title-close.svg"); margin-left: 2px; }
+
+.window-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding: 6px 1px 2px;
+}
+
+/* ------------------------------------------------------------------ Rebar, toolbar and address bar */
+
+.rebar {
+    flex: none;
+    margin-top: 1px;
+    padding-bottom: 2px;
+    box-shadow: inset 0 -1px var(--highlight), inset 0 -2px var(--shadow);
+}
+
+.band {
+    display: flex;
+    align-items: center;
+    min-height: 27px; /* leaves 22px inside, exactly a toolbar button */
+    padding: 2px 2px 2px 2px;
+    border-top: 1px solid var(--shadow);
+    box-shadow: inset 0 1px var(--highlight);
+}
+
+.gripper {
+    flex: none;
+    align-self: stretch;
+    width: 3px;
+    margin: 2px 5px 1px 1px;
+    box-shadow: var(--bevel-thin-raised);
+}
+
+.tool-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 6px 0 4px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-decoration: none;
+    cursor: default;
+}
+
+.tool-button:visited {
+    color: var(--text);
+}
+
+/* Toolbar icons are drawn in gray until pointed at, like Internet Explorer's. */
+.tool-button img {
+    filter: grayscale(1) contrast(0.8);
+}
+
+.tool-button:hover img,
+.tool-button.active img {
+    filter: none;
+}
+
+.tool-button:hover {
+    box-shadow: var(--bevel-thin-raised);
+}
+
+/* Pressed buttons move their contents 1px down and right. The extra top padding is 2px because
+   centering halves it; 1px would move the contents by half a pixel. */
+.tool-button:active {
+    padding: 2px 5px 0 5px;
+    box-shadow: var(--bevel-thin-sunken);
+}
+
+.tool-button.active {
+    padding: 2px 5px 0 5px;
+    background: var(--dither);
+    box-shadow: var(--bevel-thin-sunken);
+}
+
+.tool-button:focus-visible {
+    outline: 1px dotted var(--text);
+    outline-offset: -3px;
+}
+
+.tool-separator {
+    flex: none;
+    width: 2px;
+    height: 22px;
+    margin: 0 4px;
+    box-shadow: inset 1px 0 var(--shadow), inset -1px 0 var(--highlight);
+}
+
+.address-bar {
+    gap: 4px;
+}
+
+.address-bar label {
+    flex: none;
+    margin-right: 2px;
+    color: var(--text);
+}
+
+.address-bar .text-field {
+    flex: 1;
+    min-width: 0;
+}
+
+/* ------------------------------------------------------------------ Controls */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 75px;
+    height: 23px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: var(--face);
+    box-shadow: var(--bevel-raised);
+    color: var(--text);
+    font: 11px/13px var(--font-ui);
+    text-decoration: none;
+    cursor: default;
+}
+
+.button:visited {
+    color: var(--text);
+}
+
+.button.default,
+.button:focus-visible {
+    box-shadow: var(--bevel-default);
+}
+
+.button:focus-visible {
+    outline: 1px dotted var(--text);
+    outline-offset: -5px;
+}
+
+.button:active {
+    padding: 2px 11px 0 13px;
+    box-shadow: var(--bevel-pushed);
+}
+
+.button.small {
+    min-width: 0;
+    height: 19px;
+    padding: 0 8px;
+}
+
+.button.small:active {
+    padding: 2px 7px 0 9px;
+}
+
+.button.small:focus-visible {
+    outline-offset: -4px;
+}
+
+.button[aria-pressed="true"] {
+    padding: 2px 7px 0 9px;
+    background: var(--dither);
+    box-shadow: var(--bevel-sunken);
+}
+
+.text-field {
+    height: 21px;
+    padding: 3px 4px 2px;
+    border: 0;
+    border-radius: 0;
+    background: var(--window);
+    box-shadow: var(--bevel-sunken);
+    color: var(--text);
+    font: 11px/13px var(--font-ui);
     outline: none;
 }
 
-.valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+/* A sunken white well; the inner element scrolls so content never covers the bevel. */
+.sunken-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 2px;
+    background: var(--window);
+    box-shadow: var(--bevel-sunken);
 }
 
-.invalid {
-    outline: 1px solid #e50000;
+.sunken-panel > .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
 }
 
-.validation-message {
-    color: #e50000;
+.main-panel {
+    flex: 1;
 }
 
-.blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
+.group-box {
+    flex: none;
+    min-width: 0;
+    margin: 0 1px 1px 0;
+    padding: 6px 10px 10px;
+    border: 1px solid var(--shadow);
+    box-shadow: inset 1px 1px var(--highlight), 1px 1px var(--highlight);
 }
 
-    .blazor-error-boundary::after {
-        content: "An error has occurred."
-    }
-
-.darker-border-checkbox.form-check-input {
-    border-color: #929292;
+.group-box legend {
+    padding: 0 2px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-    color: var(--bs-secondary-color);
-    text-align: end;
+/* Windows progress bars only ever show whole blocks. */
+.progress-bar {
+    height: 18px;
+    padding: 2px;
+    box-shadow: var(--bevel-thin-sunken);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-    text-align: start;
+.progress-fill {
+    width: calc(var(--progress) * 100%);
+    width: round(down, calc(var(--progress) * 100%), 10px);
+    height: 100%;
+    background: repeating-linear-gradient(90deg, var(--selection) 0 8px, transparent 8px 10px);
+}
+
+/* ------------------------------------------------------------------ Status bar */
+
+.status-bar {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    margin-top: 2px;
+}
+
+.status-pane {
+    flex: none;
+    height: 18px;
+    padding: 3px 4px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-shadow: var(--bevel-thin-sunken);
+}
+
+.status-pane.grow {
+    flex: 1;
+    min-width: 0;
+}
+
+/* The size grip sits in the corner of the last pane. */
+.status-pane:nth-last-child(2) {
+    padding-right: 16px;
+}
+
+.size-grip {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-left: -12px;
+    background: url("icons/size-grip.svg");
+}
+
+/* ------------------------------------------------------------------ Dialogs */
+
+#blazor-error-ui,
+#components-reconnect-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+}
+
+#components-reconnect-modal.components-reconnect-show,
+#components-reconnect-modal.components-reconnect-failed,
+#components-reconnect-modal.components-reconnect-paused,
+#components-reconnect-modal.components-reconnect-resume-failed,
+#components-reconnect-modal.components-reconnect-rejected {
+    display: block;
+}
+
+/* Grid centering instead of a transform keeps the text on whole pixels. */
+.dialog-layer {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+}
+
+.dialog {
+    width: 100%;
+    max-width: 380px;
+}
+
+.dialog-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 12px 8px;
+}
+
+.dialog-body p {
+    margin: 8px 0 0;
+}
+
+.dialog-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px 10px;
+}
+
+/* Only the message and button for the current reconnection state are shown. */
+#components-reconnect-modal [data-state] {
+    display: none;
+}
+
+#components-reconnect-modal.components-reconnect-show:not(.components-reconnect-retrying) [data-state~="show"],
+#components-reconnect-modal.components-reconnect-retrying [data-state~="retrying"],
+#components-reconnect-modal.components-reconnect-failed [data-state~="failed"],
+#components-reconnect-modal.components-reconnect-paused [data-state~="paused"],
+#components-reconnect-modal.components-reconnect-resume-failed [data-state~="ended"],
+#components-reconnect-modal.components-reconnect-rejected [data-state~="ended"] {
+    display: revert;
+}
+
+#components-reconnect-modal .dialog-buttons:has(> [data-state]) {
+    display: none;
+}
+
+#components-reconnect-modal.components-reconnect-failed .dialog-buttons:has(> [data-state]),
+#components-reconnect-modal.components-reconnect-paused .dialog-buttons:has(> [data-state]),
+#components-reconnect-modal.components-reconnect-resume-failed .dialog-buttons:has(> [data-state]),
+#components-reconnect-modal.components-reconnect-rejected .dialog-buttons:has(> [data-state]) {
+    display: flex;
+}
+
+/* ------------------------------------------------------------------ Pages */
+
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 12px;
+}
+
+.message p {
+    max-width: 360px;
+    margin: 0 0 8px;
+    line-height: 15px;
+}
+
+.message p:first-child {
+    margin-top: 8px;
+}
+
+.video-info {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+}
+
+.video-thumbnail {
+    width: 132px;
+    height: 76px;
+    grid-row: span 2;
+    align-self: start;
+    padding: 2px;
+    box-shadow: var(--bevel-sunken);
+    background: var(--window);
+}
+
+.properties {
+    display: grid;
+    grid-template-columns: 64px 1fr; /* a fixed label column keeps the values on whole pixels */
+    gap: 3px 12px;
+    align-content: start;
+    margin: 0;
+}
+
+.properties dt {
+    color: var(--text);
+}
+
+.properties dd {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.properties .video-title {
+    font-weight: bold;
+}
+
+.download-progress {
+    display: grid;
+    gap: 5px;
+    grid-column: 2;
+    max-width: 480px;
+}
+
+.download-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+}
+
+/* ------------------------------------------------------------------ Comments */
+
+.thread {
+    padding: 8px 10px 10px;
+    border-bottom: 1px solid var(--face);
+}
+
+.comment {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    column-gap: 8px;
+}
+
+.avatar {
+    display: block;
+    width: 36px;
+    height: 36px;
+    padding: 2px;
+    background: var(--face);
+    box-shadow: var(--bevel-sunken);
+}
+
+.comment-body {
+    min-width: 0;
+}
+
+.comment-header {
+    display: flex;
+    align-items: baseline;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+}
+
+.comment-header .author,
+.comment-header .timestamp {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.comment-header .author {
+    font-weight: bold;
+}
+
+.comment-header .timestamp {
+    margin-left: auto;
+    color: var(--gray-text);
+}
+
+.comment-header a:hover {
+    color: var(--link);
+    text-decoration: underline;
+}
+
+.comment-text {
+    max-width: 560px;
+    font: 13px/18px var(--font-content);
+    overflow-wrap: anywhere;
+}
+
+.comment-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.json-view {
+    margin-top: 6px;
+}
+
+.json-view pre {
+    max-height: 320px;
+    margin: 0;
+    padding: 4px 6px;
+    overflow: auto;
+    font: 12px/16px var(--font-mono);
+}
+
+/* Replies hang off the comment like a tree view, dotted lines and all. */
+.replies {
+    margin: 6px 0 0 44px;
+}
+
+.replies > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 3px 1px 0;
+    list-style: none;
+    cursor: default;
+    user-select: none;
+}
+
+.replies > summary::-webkit-details-marker {
+    display: none;
+}
+
+.replies > summary::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    background: url("icons/tree-expand.svg");
+}
+
+.replies[open] > summary::before {
+    background-image: url("icons/tree-collapse.svg");
+}
+
+/* Pulled up so the dotted line starts right under the +/- box. */
+.reply-list {
+    margin: -3px 0 0 4px;
+    padding: 3px 0 0 14px;
+    background: repeating-linear-gradient(to bottom, var(--shadow) 0 1px, transparent 1px 2px) 0 0 / 1px 100% no-repeat;
+}
+
+.reply-list > .comment {
+    position: relative;
+    padding: 6px 0;
+}
+
+.reply-list > .comment::before {
+    content: "";
+    position: absolute;
+    top: 24px;
+    left: -13px;
+    width: 11px;
+    height: 1px;
+    background: repeating-linear-gradient(to right, var(--shadow) 0 1px, transparent 1px 2px);
+}
+
+/* The last branch ends at its stub instead of running on to the bottom. */
+.reply-list > .comment:last-child::after {
+    content: "";
+    position: absolute;
+    top: 25px;
+    bottom: 0;
+    left: -14px;
+    width: 1px;
+    background: var(--window);
+}
+
+/* ------------------------------------------------------------------ List view */
+
+/* Like Explorer's Details view, scroll sideways rather than squeeze the columns. */
+.list-view {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.list-view th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 18px;
+    padding: 0 6px;
+    background: var(--face);
+    box-shadow: inset -1px -1px var(--dark-shadow), inset 1px 1px var(--highlight), inset -2px -2px var(--shadow);
+    font-weight: normal;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.list-view td {
+    height: 18px;
+    padding: 0 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.list-view .number {
+    text-align: right;
+}
+
+.list-view .name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.list-view .name a {
+    overflow: hidden;
+    color: var(--text);
+    text-decoration: none;
+    text-overflow: ellipsis;
+}
+
+/* Single-click mode: the name underlines when pointed at. */
+.list-view tbody tr:hover .name a {
+    color: var(--link);
+    text-decoration: underline;
+}
+
+.list-view tbody tr:focus-within td {
+    background: var(--selection);
+    color: var(--selection-text);
+}
+
+.list-view tbody tr:focus-within .name a {
+    color: var(--selection-text);
 }
