@@ -618,6 +618,17 @@ u {
     min-width: 0;
 }
 
+.text-field.secret {
+    -webkit-text-security: disc;
+}
+
+/* Held down rather than clicked, so a long press mustn't select text or open a menu on touch screens. */
+.reveal-button {
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
 .checkbox {
     display: flex;
     align-items: center;

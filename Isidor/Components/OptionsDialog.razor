@@ -21,8 +21,13 @@
                 </p>
                 <div class="field-row">
                     <label for="api-key">API <u>k</u>ey:</label>
-                    <input id="api-key" class="text-field" type="text" accesskey="k" autocomplete="off" spellcheck="false"
-                           @bind="apiKey" @ref="apiKeyInput"/>
+                    @* Dots by CSS rather than type="password", so password managers don't offer to save the key. *@
+                    <input id="api-key" class="text-field @(showKey ? null : "secret")" type="text" accesskey="k"
+                           autocomplete="off" spellcheck="false" @bind="apiKey" @ref="apiKeyInput"/>
+                    <button type="button" class="button reveal-button" title="Hold down to show the key"
+                            @onpointerdown="() => showKey = true" @onpointerup="HideKey"
+                            @onpointerleave="HideKey" @onpointercancel="HideKey" @onblur="HideKey"
+                            @onkeydown="OnRevealKeyDown" @onkeyup="HideKey">Show</button>
                 </div>
                 <p>The key is saved in this browser only and is only sent to YouTube.</p>
             </fieldset>
@@ -44,6 +49,7 @@
 
 @code {
     private string? apiKey;
+    private bool showKey;
     private bool showOutdatedWarning;
     private string storageText = "Counting…";
     private ElementReference apiKeyInput;
@@ -74,6 +80,14 @@
         Settings.ApiKey = apiKey;
         Settings.ShowOutdatedWarning = showOutdatedWarning;
         await OnClose.InvokeAsync();
+    }
+
+    // The key shows only while Show is held down, with the mouse or the space bar.
+    private void HideKey() => showKey = false;
+
+    private void OnRevealKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == " ") showKey = true;
     }
 
     private async Task OnKeyDown(KeyboardEventArgs e)
