@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Google;
 using Google.Apis.YouTube.v3.Data;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Isidor.Services;
 
 namespace Isidor.Components.Pages;
@@ -10,6 +11,9 @@ namespace Isidor.Components.Pages;
 public partial class Comments : IDisposable
 {
     private static readonly TimeSpan RenderInterval = TimeSpan.FromMilliseconds(250);
+
+    // Typing waits this long for the next key before searching, so big videos aren't searched once per letter.
+    private static readonly TimeSpan FindDelay = TimeSpan.FromMilliseconds(150);
 
     private bool isBusy;
     private string enteredId = "";
@@ -21,6 +25,17 @@ public partial class Comments : IDisposable
     private bool downloadAgainRequested;
     private CancellationTokenSource? loadCancellation;
     private readonly Stopwatch progressTimer = new();
+
+    // The Find bar. Results are counted in the threads on the page, which lag behind
+    // YouTubeComments until the next render; searchedThreads says how many were searched.
+    private string findText = "";
+    private string searchedText = "";
+    private int findCount;
+    private int findCurrent = -1;
+    private bool findPending;
+    private CancellationTokenSource? findDelay;
+    private int renderedThreads;
+    private int searchedThreads;
 
     [Inject] private YouTubeClient YouTubeClient { get; set; } = null!;
     [Inject] private VideoCache VideoCache { get; set; } = null!;
@@ -72,6 +87,12 @@ public partial class Comments : IDisposable
         }
     }
 
+    // Shows the last search's results while typing, until the next search.
+    private string FindResultsText => findText.Length == 0 || searchedText.Length == 0 ? ""
+        : findCount == 0 ? "No results"
+        : findCount == 1 ? "1 of 1 result"
+        : $"{findCurrent + 1:N0} of {findCount:N0} results";
+
     protected override void OnInitialized()
     {
         Settings.ApiKeyChanged += OnApiKeyChanged;
@@ -95,6 +116,7 @@ public partial class Comments : IDisposable
 
         YouTubeComments = [];
         Metadata = new SavedVideo();
+        ClearFind();
         errorMessage = null;
         needsApiKey = false;
         apiKeyRejected = false;
@@ -238,6 +260,82 @@ public partial class Comments : IDisposable
         await LoadComments();
     }
 
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Search the threads that loaded since, staying on the current result.
+        renderedThreads = YouTubeComments.Count;
+        if (findText.Length == 0 || findPending || searchedThreads == renderedThreads) return;
+        var (count, current) = (findCount, findCurrent);
+        RunFind(keepCurrent: true);
+        if (findCount != count || findCurrent != current) StateHasChanged();
+    }
+
+    private async Task FindTextChanged()
+    {
+        findDelay?.Cancel();
+        if (findText.Length > 0)
+        {
+            findDelay = new CancellationTokenSource();
+            var token = findDelay.Token;
+            findPending = true;
+            try
+            {
+                await Task.Delay(FindDelay, token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+
+        RunFind(keepCurrent: false);
+    }
+
+    private void RunFind(bool keepCurrent)
+    {
+        findDelay?.Cancel();
+        findPending = false;
+        findCount = CommentSearch.Find(findText, keepCurrent);
+        findCurrent = CommentSearch.GetCurrent();
+        searchedText = findText;
+        searchedThreads = renderedThreads;
+    }
+
+    // Like the browser's find bar: Enter goes to the next result, Shift+Enter to the previous one, Escape clears.
+    private async Task FindKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "Enter":
+                MoveToResult(e.ShiftKey ? -1 : 1);
+                break;
+            case "Escape" when findText.Length > 0:
+                findText = "";
+                await FindTextChanged();
+                break;
+        }
+    }
+
+    private void MoveToResult(int delta)
+    {
+        // Enter before the search started runs it now, landing on the first result.
+        if (findPending) RunFind(keepCurrent: false);
+        else findCurrent = CommentSearch.Move(delta);
+    }
+
+    // The page is about to show other comments: forget the old ones and the search.
+    private void ClearFind()
+    {
+        findDelay?.Cancel();
+        findText = "";
+        searchedText = "";
+        findCount = 0;
+        findCurrent = -1;
+        findPending = false;
+        searchedThreads = 0;
+        CommentSearch.Reset();
+    }
+
     private void HideOutdatedWarning() => Settings.ShowOutdatedWarning = false;
 
     // Options can turn the warning back on while a video is open.
@@ -300,5 +398,7 @@ public partial class Comments : IDisposable
         Settings.ApiKeyChanged -= OnApiKeyChanged;
         Settings.OutdatedWarningChanged -= OnOutdatedWarningChanged;
         loadCancellation?.Cancel();
+        findDelay?.Cancel();
+        CommentSearch.Reset();
     }
 }

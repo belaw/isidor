@@ -15,6 +15,28 @@
                    @bind-value:event="oninput"/>
             <button type="submit" class="button default">Go</button>
         </form>
+        @if (!string.IsNullOrWhiteSpace(Id))
+        {
+            <div class="band find-bar" role="search">
+                <span class="gripper"></span>
+                <label for="find">Fi<u>n</u>d</label>
+                <input id="find" class="text-field" type="text" accesskey="n" autocomplete="off" spellcheck="false"
+                       placeholder="Search comments and replies"
+                       @bind-value="findText"
+                       @bind-value:event="oninput"
+                       @bind-value:after="FindTextChanged"
+                       @onkeydown="FindKeyDown"/>
+                <button type="button" class="tool-button" title="Previous result (Shift+Enter)"
+                        disabled="@(findCount == 0)" @onclick="() => MoveToResult(-1)">
+                    <img src="icons/find-previous.svg" width="16" height="16" alt=""/>Previous
+                </button>
+                <button type="button" class="tool-button" title="Next result (Enter)"
+                        disabled="@(findCount == 0)" @onclick="() => MoveToResult(1)">
+                    <img src="icons/find-next.svg" width="16" height="16" alt=""/>Next
+                </button>
+                <span class="find-results" role="status">@FindResultsText</span>
+            </div>
+        }
     </Bands>
 
     <ChildContent>
@@ -94,7 +116,7 @@
             </fieldset>
 
             <div class="sunken-panel main-panel">
-                <div class="scroll">
+                <div class="scroll comment-list">
                     @if (needsApiKey)
                     {
                         <div class="message" role="alert">

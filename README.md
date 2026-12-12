@@ -8,6 +8,7 @@ The app runs entirely in your browser (Blazor WebAssembly), so it can be hosted 
 
 - Paste a video URL or ID to download all comment threads, including the full list of replies
 - Comments appear as they download, with a progress bar and time estimate
+- The **Find** bar searches comment and reply text, shows only the threads with results and marks them; Enter goes to the next one
 - Downloaded videos are saved in the browser and listed under **Cached**, so they open again without using API quota
 - Videos downloaded more than 30 days ago are marked, with a **Download again** button to update them
 - Export saved videos to a ZIP file as a backup or to move them to another browser, and import them again

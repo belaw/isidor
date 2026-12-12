@@ -15,4 +15,5 @@ builder.Services.AddSingleton<VideoCache>();
 builder.Services.AddSingleton<YouTubeClient>();
 
 await BrowserStorage.Load();
+await CommentSearch.Load();
 await builder.Build().RunAsync();

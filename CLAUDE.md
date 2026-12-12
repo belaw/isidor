@@ -12,9 +12,12 @@ GitHub Pages at https://belaw.github.io/isidor/. The UI imitates classic Windows
   - `Components/CommentBlock.razor` renders comments in blocks of 500
   - `Components/Layout/Window.razor` the window frame: title bar, toolbar, status bar
   - `Components/OptionsDialog.razor`, `AboutDialog.razor` modal dialogs
-  - `Services/` `YouTubeClient` (API), `VideoCache` (saved videos), `Settings` (API key), `BrowserStorage` (`[JSImport]`)
+  - `Services/` `YouTubeClient` (API), `VideoCache` (saved videos), `Settings` (API key, warning), `BrowserStorage`
+    and `CommentSearch` (`[JSImport]`)
   - `wwwroot/index.html` host page, startup screen, error box; `wwwroot/app.css` all styles
   - `wwwroot/js/storage.js` browser storage, import and export; `wwwroot/js/zip.js` ZIP reading and writing
+  - `wwwroot/js/search.js` the Find bar: searches the rendered comment text, hides threads without results,
+    marks results with the CSS Custom Highlight API (never edits Blazor's elements)
   - `wwwroot/js/app.js` pixel scaling, broken avatars
   - `wwwroot/icons/` pixel-art SVG icons
 - `.github/workflows/pages.yml` builds and deploys on every push to `main`
@@ -63,7 +66,8 @@ The app should look and behave like a real Windows 95–2000 program, not a mode
 ## Things that must not break
 
 - **Ctrl+F must find every comment.** Never virtualize or drop off-screen comments from the DOM: no `<Virtualize>`,
-  no `content-visibility`. Make big videos fast by rendering less often instead: `CommentBlock` stops re-rendering
+  no `content-visibility`. While the Find bar has a search, Ctrl+F doesn't matter: the page may show only what
+  the search needs, however that's done. Once it's cleared every comment must be back. Make big videos fast by rendering less often instead: `CommentBlock` stops re-rendering
   once full (`ShouldRender`), and pages re-render at most every 250 ms while loading.
 - **Saved data survives updates.** Videos are files in the Origin Private File System folder `cache/`, named
   `{video ID}~comments.json` and `{video ID}~metadata.json`. Exports are ZIP downloads of the same files, and

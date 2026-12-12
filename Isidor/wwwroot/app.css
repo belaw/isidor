@@ -163,6 +163,7 @@ u {
 .tool-button,
 .button,
 .address-bar label,
+.find-bar label,
 .field-row label,
 .checkbox,
 .group-box legend,
@@ -312,6 +313,18 @@ u {
     outline-offset: -3px;
 }
 
+/* Disabled, text and icon are embossed: gray with a white copy 1px down and right. */
+.tool-button:disabled {
+    padding: 0 6px 0 4px;
+    box-shadow: none;
+    color: var(--gray-text);
+    text-shadow: 1px 1px var(--highlight);
+}
+
+.tool-button:disabled img {
+    filter: brightness(0) invert(50%) drop-shadow(1px 1px 0 var(--highlight));
+}
+
 .tool-separator {
     flex: none;
     width: 2px;
@@ -333,6 +346,26 @@ u {
 .address-bar .text-field {
     flex: 1;
     min-width: 0;
+}
+
+.find-bar {
+    gap: 4px;
+}
+
+.find-bar label {
+    flex: none;
+    margin-right: 2px;
+}
+
+.find-bar .text-field {
+    flex: 0 1 240px;
+    min-width: 0;
+}
+
+.find-results {
+    flex: none;
+    margin-left: 4px;
+    white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------ Controls */
@@ -712,6 +745,22 @@ u {
 .thread {
     padding: 8px 10px 10px;
     border-bottom: 1px solid var(--face);
+}
+
+/* Threads without a Find result. Hidden, not removed, so they come back when the search is cleared. */
+.thread.find-hidden {
+    display: none;
+}
+
+/* Find results in yellow, the current one in the selection colors. */
+::highlight(find-result) {
+    background-color: #ffff00;
+    color: var(--text);
+}
+
+::highlight(find-current) {
+    background-color: var(--selection);
+    color: var(--selection-text);
 }
 
 .comment {
